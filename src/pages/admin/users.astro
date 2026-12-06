@@ -1,9 +1,11 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import Icon from '../../components/common/Icon.astro';
+import Pagination from '../../components/common/Pagination.astro';
 import { AuthService } from '../../services/AuthService';
 import { isSuperAdmin } from '../../lib/permissions';
 import { formatDate } from '../../lib/helpers';
+import { paginateArray } from '../../lib/pagination';
 
 const q = (Astro.url.searchParams.get('q') || '').trim().toLowerCase();
 const genderFilter = Astro.url.searchParams.get('gender') || 'all';
@@ -17,6 +19,7 @@ const filtered = allUsers.filter((u) => {
   return true;
 });
 
+const paged = paginateArray(filtered, Astro.url.searchParams, 10);
 const superAdmin = isSuperAdmin(Astro.locals.user);
 ---
 
@@ -100,7 +103,8 @@ const superAdmin = isSuperAdmin(Astro.locals.user);
   )}
 
   <!-- Users Table -->
-  <div class="metro-card overflow-x-auto">
+  <div class="metro-card overflow-hidden">
+    <div class="overflow-x-auto">
     <table class="w-full text-left text-xs">
       <thead class="border-b border-blush-200 bg-blush-50/80 uppercase tracking-wider text-burgundy-900">
         <tr>
@@ -113,7 +117,7 @@ const superAdmin = isSuperAdmin(Astro.locals.user);
         </tr>
       </thead>
       <tbody class="divide-y divide-blush-100 text-ink-700">
-        {filtered.map((u) => (
+        {paged.items.map((u) => (
           <tr class="hover:bg-cream-50/70">
             <td class="px-5 py-3.5">
               <div class="flex items-center gap-3">
@@ -215,6 +219,16 @@ const superAdmin = isSuperAdmin(Astro.locals.user);
         ))}
       </tbody>
     </table>
+    </div>
+    <Pagination
+      page={paged.page}
+      perPage={paged.perPage}
+      totalItems={paged.totalItems}
+      totalPages={paged.totalPages}
+      startIndex={paged.startIndex}
+      endIndex={paged.endIndex}
+      label="members"
+    />
   </div>
 
   <script is:inline>

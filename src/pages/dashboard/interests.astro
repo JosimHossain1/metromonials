@@ -1,13 +1,16 @@
 ---
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import Icon from '../../components/common/Icon.astro';
+import Pagination from '../../components/common/Pagination.astro';
 import { InterestService } from '../../services/InterestService';
 import { timeAgo } from '../../lib/helpers';
+import { paginateArray } from '../../lib/pagination';
 
 const user = Astro.locals.user!;
 const tab = Astro.url.searchParams.get('tab') === 'sent' ? 'sent' : 'received';
 const { received, sent } = await InterestService.listInterestsForUser(user.id);
 const activeList = tab === 'sent' ? sent : received;
+const paged = paginateArray(activeList, Astro.url.searchParams, 10);
 ---
 
 <DashboardLayout
@@ -50,8 +53,9 @@ const activeList = tab === 'sent' ? sent : received;
         </a>
       </div>
     ) : (
+      <>
       <div class="space-y-4">
-        {activeList.map((item) => (
+        {paged.items.map((item) => (
           <div class="metro-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-start gap-4">
               <a href={item.otherProfile ? `/dashboard/profile/${item.otherProfile.id}` : '#'}>
@@ -140,6 +144,18 @@ const activeList = tab === 'sent' ? sent : received;
           </div>
         ))}
       </div>
+      <div class="metro-card overflow-hidden">
+        <Pagination
+          page={paged.page}
+          perPage={paged.perPage}
+          totalItems={paged.totalItems}
+          totalPages={paged.totalPages}
+          startIndex={paged.startIndex}
+          endIndex={paged.endIndex}
+          label="interests"
+        />
+      </div>
+      </>
     )}
   </div>
 

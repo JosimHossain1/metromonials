@@ -1,8 +1,10 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import Pagination from '../../components/common/Pagination.astro';
 import { SubscriptionService } from '../../services/SubscriptionService';
 import { AuthService } from '../../services/AuthService';
 import { formatBDT, formatDate } from '../../lib/helpers';
+import { paginateArray } from '../../lib/pagination';
 
 const [payments, users] = await Promise.all([
   SubscriptionService.listAllPayments(),
@@ -12,6 +14,7 @@ const userMap = new Map(users.map((u) => [u.id, u]));
 
 const totalSuccess = payments.filter((p) => p.status === 'success').reduce((s, p) => s + p.amount, 0);
 const pendingCount = payments.filter((p) => p.status === 'pending').length;
+const paged = paginateArray(payments, Astro.url.searchParams, 10);
 ---
 
 <AdminLayout
@@ -34,7 +37,8 @@ const pendingCount = payments.filter((p) => p.status === 'pending').length;
     </div>
   </div>
 
-  <div class="metro-card overflow-x-auto">
+  <div class="metro-card overflow-hidden">
+    <div class="overflow-x-auto">
     <table class="w-full text-left text-xs">
       <thead class="bg-blush-50 border-b border-blush-200 uppercase text-burgundy-900">
         <tr>
@@ -48,7 +52,7 @@ const pendingCount = payments.filter((p) => p.status === 'pending').length;
         </tr>
       </thead>
       <tbody class="divide-y divide-blush-100 text-ink-700">
-        {payments.map((p) => {
+        {paged.items.map((p) => {
           const u = userMap.get(p.userId);
           return (
             <tr>
@@ -92,6 +96,16 @@ const pendingCount = payments.filter((p) => p.status === 'pending').length;
         })}
       </tbody>
     </table>
+    </div>
+    <Pagination
+      page={paged.page}
+      perPage={paged.perPage}
+      totalItems={paged.totalItems}
+      totalPages={paged.totalPages}
+      startIndex={paged.startIndex}
+      endIndex={paged.endIndex}
+      label="transactions"
+    />
   </div>
 
   <script is:inline>

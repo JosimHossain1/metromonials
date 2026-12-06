@@ -1,9 +1,11 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import Icon from '../../components/common/Icon.astro';
+import Pagination from '../../components/common/Pagination.astro';
 import { ProfileService } from '../../services/ProfileService';
 import { AuthService } from '../../services/AuthService';
 import { calculateAge, formatDate, timeAgo } from '../../lib/helpers';
+import { paginateArray } from '../../lib/pagination';
 
 const filterStatus = Astro.url.searchParams.get('status') || 'pending';
 const [profiles, users] = await Promise.all([
@@ -21,6 +23,7 @@ const counts = {
 const filtered = profiles
   .filter((p) => (filterStatus === 'all' ? true : p.approvalStatus === filterStatus))
   .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+const paged = paginateArray(filtered, Astro.url.searchParams, 10);
 ---
 
 <AdminLayout
@@ -56,8 +59,9 @@ const filtered = profiles
       <p class="mt-1 text-sm text-ink-600">Switch tabs above to inspect approved or rejected profiles.</p>
     </div>
   ) : (
+    <>
     <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
-      {filtered.map((p) => {
+      {paged.items.map((p) => {
         const owner = userMap.get(p.userId);
         return (
           <div data-card-id={p.id} class="metro-card p-5 sm:p-6 flex flex-col justify-between gap-4">
@@ -149,6 +153,18 @@ const filtered = profiles
         );
       })}
     </div>
+    <div class="mt-6 metro-card overflow-hidden">
+      <Pagination
+        page={paged.page}
+        perPage={paged.perPage}
+        totalItems={paged.totalItems}
+        totalPages={paged.totalPages}
+        startIndex={paged.startIndex}
+        endIndex={paged.endIndex}
+        label="profiles"
+      />
+    </div>
+    </>
   )}
 
   <script is:inline>

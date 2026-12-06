@@ -1,14 +1,17 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import Pagination from '../../components/common/Pagination.astro';
 import { SafetyService } from '../../services/SafetyService';
 import { AuthService } from '../../services/AuthService';
 import { timeAgo } from '../../lib/helpers';
+import { paginateArray } from '../../lib/pagination';
 
 const [reports, users] = await Promise.all([
   SafetyService.listReports(),
   AuthService.listAllUsers(),
 ]);
 const userMap = new Map(users.map((u) => [u.id, u]));
+const paged = paginateArray(reports, Astro.url.searchParams, 10);
 ---
 
 <AdminLayout
@@ -21,8 +24,9 @@ const userMap = new Map(users.map((u) => [u.id, u]));
       No safety reports on record.
     </div>
   ) : (
+    <>
     <div class="space-y-4">
-      {reports.map((r) => {
+      {paged.items.map((r) => {
         const reporter = userMap.get(r.reporterId);
         const reported = userMap.get(r.reportedUserId);
         return (
@@ -97,6 +101,18 @@ const userMap = new Map(users.map((u) => [u.id, u]));
         );
       })}
     </div>
+    <div class="mt-6 metro-card overflow-hidden">
+      <Pagination
+        page={paged.page}
+        perPage={paged.perPage}
+        totalItems={paged.totalItems}
+        totalPages={paged.totalPages}
+        startIndex={paged.startIndex}
+        endIndex={paged.endIndex}
+        label="reports"
+      />
+    </div>
+    </>
   )}
 
   <script is:inline>

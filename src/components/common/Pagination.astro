@@ -1,0 +1,133 @@
+---
+import Icon from './Icon.astro';
+import { PAGE_SIZE_OPTIONS } from '../../lib/pagination';
+
+interface Props {
+  page: number;
+  perPage: number;
+  totalItems: number;
+  totalPages: number;
+  startIndex: number;
+  endIndex: number;
+  label?: string;
+}
+
+const {
+  page,
+  perPage,
+  totalItems,
+  totalPages,
+  startIndex,
+  endIndex,
+  label = 'entries',
+} = Astro.props;
+
+const currentUrl = Astro.url;
+
+function buildPageUrl(targetPage: number, targetPerPage = perPage): string {
+  const params = new URLSearchParams(currentUrl.searchParams);
+  params.set('page', String(targetPage));
+  params.set('perPage', String(targetPerPage));
+  return `${currentUrl.pathname}?${params.toString()}`;
+}
+
+// Compute compact page number list (with ellipsis for large ranges)
+const pageNumbers: Array<number | 'ellipsis'> = [];
+if (totalPages <= 7) {
+  for (let i = 1; i <= totalPages; i++) pageNumbers.push(i);
+} else {
+  pageNumbers.push(1);
+  if (page > 3) pageNumbers.push('ellipsis');
+  const start = Math.max(2, page - 1);
+  const end = Math.min(totalPages - 1, page + 1);
+  for (let i = start; i <= end; i++) pageNumbers.push(i);
+  if (page < totalPages - 2) pageNumbers.push('ellipsis');
+  pageNumbers.push(totalPages);
+}
+
+// Preserve all existing query params except page/perPage for the perPage selector form
+const preservedEntries = Array.from(currentUrl.searchParams.entries()).filter(
+  ([key]) => key !== 'page' && key !== 'perPage',
+);
+---
+
+<div class="flex flex-wrap items-center justify-between gap-4 border-t border-blush-100 bg-cream-50/75 px-5 py-3.5 text-xs text-ink-600">
+  <!-- Summary Count -->
+  <p>
+    Showing <strong class="text-ink-900">{startIndex}</strong>–<strong class="text-ink-900">{endIndex}</strong> of{' '}
+    <strong class="text-burgundy-900">{totalItems}</strong> {label}
+  </p>
+
+  <div class="flex flex-wrap items-center gap-4">
+    <!-- Per-Page Selector -->
+    <form method="GET" action={currentUrl.pathname} class="flex items-center gap-2">
+      {preservedEntries.map(([k, v]) => (
+        <input type="hidden" name={k} value={v} />
+      ))}
+      <input type="hidden" name="page" value="1" />
+      <label class="font-medium text-ink-500">Rows per page:</label>
+      <select
+        name="perPage"
+        onchange="this.form.submit()"
+        aria-label="Rows per page"
+        class="rounded-lg border border-blush-200 bg-white px-2.5 py-1 text-xs font-bold text-ink-900 focus:border-burgundy-800 focus:outline-none cursor-pointer"
+      >
+        {PAGE_SIZE_OPTIONS.map((size) => (
+          <option value={size} selected={perPage === size}>
+            {size}
+          </option>
+        ))}
+      </select>
+    </form>
+
+    <!-- Page Navigation Buttons -->
+    <nav class="flex items-center gap-1" aria-label="Pagination">
+      {page > 1 ? (
+        <a
+          href={buildPageUrl(page - 1)}
+          aria-label="Previous page"
+          class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-blush-200 bg-white text-ink-700 hover:bg-blush-50 hover:text-burgundy-800 transition-colors"
+        >
+          <Icon name="chevronLeft" class="w-4 h-4" />
+        </a>
+      ) : (
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-blush-100 bg-cream-100 text-ink-400/50 cursor-not-allowed">
+          <Icon name="chevronLeft" class="w-4 h-4" />
+        </span>
+      )}
+
+      {pageNumbers.map((item) =>
+        item === 'ellipsis' ? (
+          <span class="px-1.5 text-ink-400">…</span>
+        ) : (
+          <a
+            href={buildPageUrl(item)}
+            aria-current={item === page ? 'page' : undefined}
+            class:list={[
+              'inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-xs font-bold transition-colors',
+              item === page
+                ? 'bg-burgundy-800 text-white shadow-xs'
+                : 'border border-blush-200 bg-white text-ink-700 hover:bg-blush-50 hover:text-burgundy-800',
+            ]}
+          >
+            {item}
+          </a>
+        ),
+      )}
+
+      {page < totalPages ? (
+        <a
+          href={buildPageUrl(page + 1)}
+          aria-label="Next page"
+          class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-blush-200 bg-white text-ink-700 hover:bg-blush-50 hover:text-burgundy-800 transition-colors"
+        >
+          <Icon name="chevronRight" class="w-4 h-4" />
+        </a>
+      ) : (
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-blush-100 bg-cream-100 text-ink-400/50 cursor-not-allowed">
+          <Icon name="chevronRight" class="w-4 h-4" />
+        </span>
+      )}
+    </nav>
+  </div>
+</div>

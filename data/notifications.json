@@ -1,5 +1,15 @@
 [
   {
+    "userId": "USR-1003",
+    "type": "profile_viewed",
+    "title": "Someone Viewed Your Profile",
+    "message": "Farzana Yasmin viewed your matrimonial profile.",
+    "link": "/dashboard/visitors",
+    "id": "NTF-635002",
+    "read": false,
+    "createdAt": "2026-12-06T10:46:36.739Z"
+  },
+  {
     "id": "NTF-1001",
     "userId": "USR-1001",
     "type": "interest_received",

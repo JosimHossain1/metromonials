@@ -2,7 +2,9 @@
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import MatchCard from '../../components/profile/MatchCard.astro';
 import Icon from '../../components/common/Icon.astro';
+import Pagination from '../../components/common/Pagination.astro';
 import { ProfileService } from '../../services/ProfileService';
+import { paginateArray } from '../../lib/pagination';
 import {
   BD_DISTRICTS,
   EDUCATION_LEVELS,
@@ -44,6 +46,7 @@ const filters = {
 
 const canUseAdvanced = sub.plan.features.includes('advanced_search');
 const profiles = await ProfileService.discoverProfiles(user, filters);
+const paged = paginateArray(profiles, Astro.url.searchParams, 10);
 const targetLabel = user.gender === 'male' ? 'Female' : 'Male';
 ---
 
@@ -215,11 +218,24 @@ const targetLabel = user.gender === 'male' ? 'Female' : 'Male';
           </a>
         </div>
       ) : (
+        <>
         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {profiles.map((p) => (
+          {paged.items.map((p) => (
             <MatchCard profile={p} />
           ))}
         </div>
+        <div class="metro-card overflow-hidden">
+          <Pagination
+            page={paged.page}
+            perPage={paged.perPage}
+            totalItems={paged.totalItems}
+            totalPages={paged.totalPages}
+            startIndex={paged.startIndex}
+            endIndex={paged.endIndex}
+            label="profiles"
+          />
+        </div>
+        </>
       )}
     </section>
   </div>

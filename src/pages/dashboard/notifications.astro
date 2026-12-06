@@ -1,12 +1,15 @@
 ---
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import Icon from '../../components/common/Icon.astro';
+import Pagination from '../../components/common/Pagination.astro';
 import { NotificationService } from '../../services/NotificationService';
 import { timeAgo } from '../../lib/helpers';
+import { paginateArray } from '../../lib/pagination';
 
 const user = Astro.locals.user!;
-const notifications = await NotificationService.listForUser(user.id);
+const notifications = await NotificationService.listForUser(user.id, 500);
 const unreadCount = notifications.filter((n) => !n.read).length;
+const paged = paginateArray(notifications, Astro.url.searchParams, 10);
 ---
 
 <DashboardLayout
@@ -32,8 +35,9 @@ const unreadCount = notifications.filter((n) => !n.read).length;
         You have no notifications yet.
       </div>
     ) : (
+      <>
       <div class="space-y-3">
-        {notifications.map((n) => (
+        {paged.items.map((n) => (
           <div
             class:list={[
               'metro-card p-5 flex items-start justify-between gap-4 transition-colors',
@@ -63,6 +67,18 @@ const unreadCount = notifications.filter((n) => !n.read).length;
           </div>
         ))}
       </div>
+      <div class="metro-card overflow-hidden">
+        <Pagination
+          page={paged.page}
+          perPage={paged.perPage}
+          totalItems={paged.totalItems}
+          totalPages={paged.totalPages}
+          startIndex={paged.startIndex}
+          endIndex={paged.endIndex}
+          label="notifications"
+        />
+      </div>
+      </>
     )}
   </div>
 

@@ -1,9 +1,11 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import Icon from '../../components/common/Icon.astro';
+import Pagination from '../../components/common/Pagination.astro';
 import { SubscriptionService } from '../../services/SubscriptionService';
 import { AuthService } from '../../services/AuthService';
 import { formatBDT, formatDate } from '../../lib/helpers';
+import { paginateArray } from '../../lib/pagination';
 
 const [plans, subs, users] = await Promise.all([
   SubscriptionService.listPlans(false),
@@ -13,6 +15,7 @@ const [plans, subs, users] = await Promise.all([
 const userMap = new Map(users.map((u) => [u.id, u]));
 const planMap = new Map(plans.map((p) => [p.id, p]));
 const regularUsers = users.filter((u) => u.role === 'user');
+const pagedSubs = paginateArray(subs, Astro.url.searchParams, 10);
 ---
 
 <AdminLayout
@@ -109,10 +112,11 @@ const regularUsers = users.filter((u) => u.role === 'user');
   </section>
 
   <!-- Active & Expired Subscriptions Table -->
-  <section class="metro-card overflow-x-auto">
+  <section class="metro-card overflow-hidden">
     <div class="border-b border-blush-100 px-6 py-4">
       <h2 class="font-display text-lg font-bold text-burgundy-900">Subscription Records ({subs.length})</h2>
     </div>
+    <div class="overflow-x-auto">
     <table class="w-full text-left text-xs">
       <thead class="bg-blush-50 border-b border-blush-200 uppercase text-burgundy-900">
         <tr>
@@ -124,7 +128,7 @@ const regularUsers = users.filter((u) => u.role === 'user');
         </tr>
       </thead>
       <tbody class="divide-y divide-blush-100 text-ink-700">
-        {subs.map((s) => {
+        {pagedSubs.items.map((s) => {
           const u = userMap.get(s.userId);
           const p = planMap.get(s.planId);
           return (
@@ -156,6 +160,16 @@ const regularUsers = users.filter((u) => u.role === 'user');
         })}
       </tbody>
     </table>
+    </div>
+    <Pagination
+      page={pagedSubs.page}
+      perPage={pagedSubs.perPage}
+      totalItems={pagedSubs.totalItems}
+      totalPages={pagedSubs.totalPages}
+      startIndex={pagedSubs.startIndex}
+      endIndex={pagedSubs.endIndex}
+      label="subscriptions"
+    />
   </section>
 
   <script is:inline>

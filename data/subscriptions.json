@@ -1,5 +1,21 @@
 [
   {
+    "id": "SUB-756645",
+    "userId": "ADM-1001",
+    "planId": "PLAN-FREE",
+    "status": "active",
+    "startDate": "2026-12-06T10:48:09.401Z",
+    "endDate": "2027-12-06T10:48:09.401Z",
+    "usage": {
+      "profileViews": 0,
+      "interests": 0,
+      "contactUnlocks": 0
+    },
+    "viewedProfileIds": [],
+    "unlockedUserIds": [],
+    "createdAt": "2026-12-06T10:48:09.401Z"
+  },
+  {
     "id": "SUB-1001",
     "userId": "USR-1001",
     "planId": "PLAN-PREMIUM",
@@ -101,12 +117,13 @@
     "startDate": "2026-12-01T10:00:00.000Z",
     "endDate": "2026-12-31T10:00:00.000Z",
     "usage": {
-      "profileViews": 8,
+      "profileViews": 9,
       "interests": 4,
       "contactUnlocks": 1
     },
     "viewedProfileIds": [
-      "PRO-1001"
+      "PRO-1001",
+      "PRO-1003"
     ],
     "unlockedUserIds": [
       "USR-1001"

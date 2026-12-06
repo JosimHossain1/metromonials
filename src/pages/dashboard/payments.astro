@@ -1,10 +1,13 @@
 ---
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import Pagination from '../../components/common/Pagination.astro';
 import { SubscriptionService } from '../../services/SubscriptionService';
 import { formatBDT, formatDate } from '../../lib/helpers';
+import { paginateArray } from '../../lib/pagination';
 
 const user = Astro.locals.user!;
 const payments = await SubscriptionService.listPaymentsForUser(user.id);
+const paged = paginateArray(payments, Astro.url.searchParams, 10);
 ---
 
 <DashboardLayout
@@ -12,7 +15,7 @@ const payments = await SubscriptionService.listPaymentsForUser(user.id);
   pageTitle="Payment History"
   pageSubtitle="Review your subscription invoices and transaction confirmations"
 >
-  <div class="max-w-5xl metro-card overflow-x-auto">
+  <div class="max-w-5xl metro-card overflow-hidden">
     {payments.length === 0 ? (
       <div class="p-10 text-center space-y-3">
         <p class="font-display text-xl font-bold text-ink-900">No Payment Records Yet</p>
@@ -22,6 +25,8 @@ const payments = await SubscriptionService.listPaymentsForUser(user.id);
         </a>
       </div>
     ) : (
+      <>
+      <div class="overflow-x-auto">
       <table class="w-full text-left text-xs">
         <thead class="bg-blush-50 border-b border-blush-200 uppercase text-burgundy-900">
           <tr>
@@ -34,7 +39,7 @@ const payments = await SubscriptionService.listPaymentsForUser(user.id);
           </tr>
         </thead>
         <tbody class="divide-y divide-blush-100 text-ink-700">
-          {payments.map((p) => (
+          {paged.items.map((p) => (
             <tr>
               <td class="px-5 py-3.5 font-bold text-ink-900">{p.transactionId}</td>
               <td class="px-4 py-3.5 font-semibold">{p.planName} Plan</td>
@@ -59,6 +64,17 @@ const payments = await SubscriptionService.listPaymentsForUser(user.id);
           ))}
         </tbody>
       </table>
+      </div>
+      <Pagination
+        page={paged.page}
+        perPage={paged.perPage}
+        totalItems={paged.totalItems}
+        totalPages={paged.totalPages}
+        startIndex={paged.startIndex}
+        endIndex={paged.endIndex}
+        label="payments"
+      />
+      </>
     )}
   </div>
 </DashboardLayout>

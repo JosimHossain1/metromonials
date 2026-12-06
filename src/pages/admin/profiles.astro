@@ -1,10 +1,13 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import Icon from '../../components/common/Icon.astro';
+import Pagination from '../../components/common/Pagination.astro';
 import { ProfileService } from '../../services/ProfileService';
 import { calculateAge } from '../../lib/helpers';
+import { paginateArray } from '../../lib/pagination';
 
 const profiles = await ProfileService.getAllProfiles();
+const paged = paginateArray(profiles, Astro.url.searchParams, 10);
 ---
 
 <AdminLayout
@@ -13,7 +16,7 @@ const profiles = await ProfileService.getAllProfiles();
   pageSubtitle="Manage featured homepage placement, profile status, and view full member biodatas"
 >
   <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-    {profiles.map((p) => (
+    {paged.items.map((p) => (
       <div class="metro-card overflow-hidden flex flex-col justify-between">
         <div class="p-5 flex items-start gap-4">
           <img
@@ -75,6 +78,18 @@ const profiles = await ProfileService.getAllProfiles();
         </div>
       </div>
     ))}
+  </div>
+
+  <div class="mt-6 metro-card overflow-hidden">
+    <Pagination
+      page={paged.page}
+      perPage={paged.perPage}
+      totalItems={paged.totalItems}
+      totalPages={paged.totalPages}
+      startIndex={paged.startIndex}
+      endIndex={paged.endIndex}
+      label="profiles"
+    />
   </div>
 
   <script is:inline>
