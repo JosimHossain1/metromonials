@@ -1,0 +1,20 @@
+[
+  {
+    "id": "MSG-1001",
+    "connectionId": "CON-1001",
+    "senderId": "USR-1001",
+    "receiverId": "USR-2001",
+    "body": "Assalamu Alaikum Farzana, thank you for accepting my interest! Would you like to exchange family details first?",
+    "read": true,
+    "createdAt": "2026-12-03T14:48:00.000Z"
+  },
+  {
+    "id": "MSG-1002",
+    "connectionId": "CON-1001",
+    "senderId": "USR-2001",
+    "receiverId": "USR-1001",
+    "body": "Walaikum Assalam Tanvir! Yes, my mother would love to speak with your parents this weekend.",
+    "read": true,
+    "createdAt": "2026-12-03T22:00:00.000Z"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "NTF-1001",
+    "userId": "USR-1001",
+    "type": "interest_received",
+    "title": "New Interest Request!",
+    "message": "Tahia Rahman has expressed interest in your matrimonial profile.",
+    "link": "/dashboard/interests?tab=received",
+    "read": false,
+    "createdAt": "2026-12-05T22:00:00.000Z"
+  },
+  {
+    "id": "NTF-1002",
+    "userId": "USR-1001",
+    "type": "interest_received",
+    "title": "New Interest Request!",
+    "message": "Nusrat Jahan has expressed interest in your matrimonial profile.",
+    "link": "/dashboard/interests?tab=received",
+    "read": false,
+    "createdAt": "2026-12-05T10:00:00.000Z"
+  },
+  {
+    "id": "NTF-1003",
+    "userId": "USR-1001",
+    "type": "interest_accepted",
+    "title": "Interest Accepted — New Connection!",
+    "message": "Farzana Yasmin accepted your interest request. You are now connected!",
+    "link": "/dashboard/connections",
+    "read": false,
+    "createdAt": "2026-12-03T10:00:00.000Z"
+  },
+  {
+    "id": "NTF-1004",
+    "userId": "USR-1001",
+    "type": "subscription_activated",
+    "title": "Premium Plan Activated",
+    "message": "Your Premium membership is active with 100 profile views and 10 contact unlocks.",
+    "link": "/dashboard/subscription",
+    "read": true,
+    "createdAt": "2026-11-26T10:00:00.000Z"
+  }
+]

@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  --color-burgundy-950: #4A0D1C;
+  --color-burgundy-900: #5F1326;
+  --color-burgundy-800: #7A1C34;
+  --color-burgundy-700: #922541;
+  --color-burgundy-600: #B03A56;
+  --color-burgundy-100: #F8E8EC;
+
+  --color-blush-200: #F0DCD8;
+  --color-blush-100: #F8ECEA;
+  --color-blush-50: #FBF4F2;
+
+  --color-cream-200: #F3EAE4;
+  --color-cream-100: #FAF5F1;
+  --color-cream-50: #FDFBF9;
+
+  --color-gold-600: #B8862B;
+  --color-gold-500: #D4A543;
+  --color-gold-400: #E5BC5E;
+  --color-gold-100: #FBF3E0;
+
+  --color-ink-900: #2B141A;
+  --color-ink-700: #4B3037;
+  --color-ink-600: #664C53;
+  --color-ink-400: #937A81;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-cream-100);
+    color: var(--color-ink-900);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, .font-display {
+    font-family: var(--font-serif);
+  }
+}
+
+.metro-card {
+  background: #ffffff;
+  border: 1px solid #EFE3DF;
+  border-radius: 1.25rem;
+  box-shadow: 0 8px 30px -14px rgba(95, 19, 38, 0.08);
+}
+
+.metro-blush-card {
+  background: #F8ECEA;
+  border: 1px solid #F1DFDB;
+  border-radius: 1.25rem;
+}
+
+.metro-sidebar {
+  background: linear-gradient(180deg, #6E162B 0%, #581022 55%, #450B19 100%);
+}
+
+.metro-btn-primary {
+  background: linear-gradient(135deg, #861F3A 0%, #6B152B 100%);
+  color: #ffffff;
+  transition: all 180ms ease;
+  box-shadow: 0 6px 18px -6px rgba(107, 21, 43, 0.45);
+}
+
+.metro-btn-primary:hover {
+  background: linear-gradient(135deg, #962441 0%, #7A1C34 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px -6px rgba(107, 21, 43, 0.55);
+}
+
+.metro-btn-outline {
+  border: 1.5px solid #8A3047;
+  color: #7A1C34;
+  background: rgba(255, 255, 255, 0.85);
+  transition: all 180ms ease;
+}
+
+.metro-btn-outline:hover {
+  background: #F8ECEA;
+  border-color: #6B152B;
+}
+
+.metro-input {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid #E5D5D0;
+  background: #ffffff;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.9rem;
+  color: #2B141A;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.metro-input:focus {
+  outline: none;
+  border-color: #7A1C34;
+  box-shadow: 0 0 0 3px rgba(122, 28, 52, 0.12);
+}
+
+.metro-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #4B3037;
+  margin-bottom: 0.35rem;
+}
+
+/* Print optimization for Matrimonial Biodata PDF */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .biodata-print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+}

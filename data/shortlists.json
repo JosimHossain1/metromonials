@@ -1,0 +1,20 @@
+[
+  {
+    "id": "SHL-1001",
+    "userId": "USR-1001",
+    "targetUserId": "USR-2002",
+    "targetProfileId": "PRO-2002",
+    "note": "BUET/DU background, family from Chattogram — parents liked her profile.",
+    "createdAt": "2026-12-03T10:00:00.000Z",
+    "updatedAt": "2026-12-03T10:00:00.000Z"
+  },
+  {
+    "id": "SHL-1002",
+    "userId": "USR-1001",
+    "targetUserId": "USR-2003",
+    "targetProfileId": "PRO-2003",
+    "note": "Doctor at DMCH, very polite family background.",
+    "createdAt": "2026-12-04T10:00:00.000Z",
+    "updatedAt": "2026-12-04T10:00:00.000Z"
+  }
+]

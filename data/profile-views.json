@@ -1,0 +1,37 @@
+[
+  {
+    "id": "VIW-1001",
+    "viewerId": "USR-2001",
+    "viewedUserId": "USR-1001",
+    "viewedProfileId": "PRO-1001",
+    "viewedAt": "2026-12-03T10:00:00.000Z"
+  },
+  {
+    "id": "VIW-1002",
+    "viewerId": "USR-2002",
+    "viewedUserId": "USR-1001",
+    "viewedProfileId": "PRO-1001",
+    "viewedAt": "2026-12-04T22:00:00.000Z"
+  },
+  {
+    "id": "VIW-1003",
+    "viewerId": "USR-2003",
+    "viewedUserId": "USR-1001",
+    "viewedProfileId": "PRO-1001",
+    "viewedAt": "2026-12-05T17:12:00.000Z"
+  },
+  {
+    "id": "VIW-1004",
+    "viewerId": "USR-2004",
+    "viewedUserId": "USR-1001",
+    "viewedProfileId": "PRO-1001",
+    "viewedAt": "2026-12-06T02:48:00.000Z"
+  },
+  {
+    "id": "VIW-1005",
+    "viewerId": "USR-1001",
+    "viewedUserId": "USR-2001",
+    "viewedProfileId": "PRO-2001",
+    "viewedAt": "2026-12-02T10:00:00.000Z"
+  }
+]

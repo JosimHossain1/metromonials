@@ -1,0 +1,168 @@
+[
+  {
+    "id": "SUB-1001",
+    "userId": "USR-1001",
+    "planId": "PLAN-PREMIUM",
+    "status": "active",
+    "startDate": "2026-11-26T10:00:00.000Z",
+    "endDate": "2027-01-15T10:00:00.000Z",
+    "usage": {
+      "profileViews": 14,
+      "interests": 6,
+      "contactUnlocks": 1
+    },
+    "viewedProfileIds": [
+      "PRO-2001",
+      "PRO-2002"
+    ],
+    "unlockedUserIds": [
+      "USR-2001"
+    ],
+    "createdAt": "2026-11-26T10:00:00.000Z"
+  },
+  {
+    "id": "SUB-1002",
+    "userId": "USR-1002",
+    "planId": "PLAN-PREMIUM",
+    "status": "active",
+    "startDate": "2026-12-05T10:00:00.000Z",
+    "endDate": "2027-01-04T10:00:00.000Z",
+    "usage": {
+      "profileViews": 4,
+      "interests": 2,
+      "contactUnlocks": 0
+    },
+    "viewedProfileIds": [
+      "PRO-2002"
+    ],
+    "unlockedUserIds": [],
+    "createdAt": "2026-12-05T10:00:00.000Z"
+  },
+  {
+    "id": "SUB-1003",
+    "userId": "USR-2004",
+    "planId": "PLAN-BASIC",
+    "status": "active",
+    "startDate": "2026-12-05T10:00:00.000Z",
+    "endDate": "2027-01-04T10:00:00.000Z",
+    "usage": {
+      "profileViews": 7,
+      "interests": 3,
+      "contactUnlocks": 0
+    },
+    "viewedProfileIds": [
+      "PRO-1001"
+    ],
+    "unlockedUserIds": [],
+    "createdAt": "2026-12-05T10:00:00.000Z"
+  },
+  {
+    "id": "SUB-1004",
+    "userId": "USR-1003",
+    "planId": "PLAN-PLATINUM",
+    "status": "active",
+    "startDate": "2026-12-04T10:00:00.000Z",
+    "endDate": "2027-01-03T10:00:00.000Z",
+    "usage": {
+      "profileViews": 11,
+      "interests": 4,
+      "contactUnlocks": 2
+    },
+    "viewedProfileIds": [
+      "PRO-2001",
+      "PRO-2003"
+    ],
+    "unlockedUserIds": [],
+    "createdAt": "2026-12-04T10:00:00.000Z"
+  },
+  {
+    "id": "SUB-1005",
+    "userId": "USR-2005",
+    "planId": "PLAN-PREMIUM",
+    "status": "active",
+    "startDate": "2026-12-04T10:00:00.000Z",
+    "endDate": "2027-01-03T10:00:00.000Z",
+    "usage": {
+      "profileViews": 9,
+      "interests": 3,
+      "contactUnlocks": 1
+    },
+    "viewedProfileIds": [
+      "PRO-1001"
+    ],
+    "unlockedUserIds": [],
+    "createdAt": "2026-12-04T10:00:00.000Z"
+  },
+  {
+    "id": "SUB-1006",
+    "userId": "USR-2001",
+    "planId": "PLAN-PREMIUM",
+    "status": "active",
+    "startDate": "2026-12-01T10:00:00.000Z",
+    "endDate": "2026-12-31T10:00:00.000Z",
+    "usage": {
+      "profileViews": 8,
+      "interests": 4,
+      "contactUnlocks": 1
+    },
+    "viewedProfileIds": [
+      "PRO-1001"
+    ],
+    "unlockedUserIds": [
+      "USR-1001"
+    ],
+    "createdAt": "2026-12-01T10:00:00.000Z"
+  },
+  {
+    "id": "SUB-1007",
+    "userId": "USR-2002",
+    "planId": "PLAN-BASIC",
+    "status": "active",
+    "startDate": "2026-11-28T10:00:00.000Z",
+    "endDate": "2026-12-28T10:00:00.000Z",
+    "usage": {
+      "profileViews": 5,
+      "interests": 2,
+      "contactUnlocks": 0
+    },
+    "viewedProfileIds": [
+      "PRO-1001"
+    ],
+    "unlockedUserIds": [],
+    "createdAt": "2026-11-28T10:00:00.000Z"
+  },
+  {
+    "id": "SUB-1008",
+    "userId": "USR-2003",
+    "planId": "PLAN-FREE",
+    "status": "active",
+    "startDate": "2026-11-16T10:00:00.000Z",
+    "endDate": "2027-11-16T10:00:00.000Z",
+    "usage": {
+      "profileViews": 2,
+      "interests": 1,
+      "contactUnlocks": 0
+    },
+    "viewedProfileIds": [
+      "PRO-1001"
+    ],
+    "unlockedUserIds": [],
+    "createdAt": "2026-11-16T10:00:00.000Z"
+  },
+  {
+    "id": "SUB-1009",
+    "userId": "USR-1004",
+    "planId": "PLAN-BASIC",
+    "status": "expired",
+    "startDate": "2026-10-27T10:00:00.000Z",
+    "endDate": "2026-11-26T10:00:00.000Z",
+    "usage": {
+      "profileViews": 19,
+      "interests": 10,
+      "contactUnlocks": 0
+    },
+    "viewedProfileIds": [],
+    "unlockedUserIds": [],
+    "createdAt": "2026-10-27T10:00:00.000Z"
+  }
+]

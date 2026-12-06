@@ -1,0 +1,71 @@
+{
+  "siteName": "Metromonial",
+  "tagline": "Connecting Hearts, Building Futures.",
+  "contactEmail": "support@metromonial.com",
+  "contactPhone": "+880 1711-000888",
+  "officeAddress": "House 42, Road 11, Banani, Dhaka 1213, Bangladesh",
+  "heroEyebrow": "BANGLADESH'S TRUSTED MATRIMONIAL PLATFORM",
+  "heroTitle": "Find Your",
+  "heroTitleAccent": "Life Partner",
+  "heroSubtitle": "A trusted platform for Bangladeshi individuals and families to find the right match with verified and genuine profiles.",
+  "stats": {
+    "registeredMembers": "50,000+",
+    "verifiedProfiles": "35,000+",
+    "successfulMatches": "8,000+",
+    "satisfaction": "4.9/5"
+  },
+  "testimonials": [
+    {
+      "id": "TST-1",
+      "coupleName": "Rafi & Mita",
+      "location": "Dhaka",
+      "quote": "We found each other on Metromonial. The process was simple, respectful and family friendly. Now we're happily married!",
+      "image": "/images/success-couple.jpg",
+      "marriedDate": "October 2026"
+    },
+    {
+      "id": "TST-2",
+      "coupleName": "Mahmudul & Samira",
+      "location": "Chattogram",
+      "quote": "Our families appreciated the verified biodata and strict privacy settings. Within two months both families met and celebrated our engagement.",
+      "image": "/images/success-couple.jpg",
+      "marriedDate": "August 2026"
+    }
+  ],
+  "faqs": [
+    {
+      "id": "FAQ-1",
+      "question": "How does Metromonial verify matrimonial profiles?",
+      "answer": "Every profile is manually reviewed by our moderation team before publication. We check completeness, photo authenticity, phone/email ownership, and optional identity documents."
+    },
+    {
+      "id": "FAQ-2",
+      "question": "Can parents or relatives create a profile on behalf of their child?",
+      "answer": "Yes! Family-assisted registration allows profiles to be created by Self, Father, Mother, Brother, Sister, or Relative."
+    },
+    {
+      "id": "FAQ-3",
+      "question": "How does gender-based visibility protect my privacy?",
+      "answer": "Opposite-gender visibility is strictly enforced on our server — male members only discover approved female profiles and female members only discover approved male profiles. Contact information stays hidden until unlocked."
+    },
+    {
+      "id": "FAQ-4",
+      "question": "How do subscription profile viewing limits work?",
+      "answer": "Each unique profile you open counts only once per billing cycle. Reopening an already viewed profile never uses an additional view."
+    },
+    {
+      "id": "FAQ-5",
+      "question": "Can I generate a Bangladeshi matrimonial biodata PDF?",
+      "answer": "Yes! Every member can generate a clean, print-ready Bangladeshi matrimonial biodata PDF right from their User Dashboard and choose which fields to display."
+    }
+  ],
+  "aboutContent": "Metromonial was built for Bangladeshi individuals and families seeking meaningful, dignified marriages. With human-reviewed profiles, strict privacy controls, opposite-gender visibility, and smart compatibility matching, we make partner discovery safe and family-friendly.",
+  "safetyGuidelines": [
+    "Involve parents or trusted family members early as conversations progress.",
+    "Never send money or share financial details with anyone you meet online.",
+    "Always verify background details in person before making commitments.",
+    "Use our Report & Block features immediately if any member behaves inappropriately."
+  ],
+  "maintenanceMode": false,
+  "autoApproveProfiles": false
+}

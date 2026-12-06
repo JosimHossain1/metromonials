@@ -1,0 +1,473 @@
+[
+  {
+    "id": "ADM-1001",
+    "name": "Mahfuzur Rahman",
+    "email": "superadmin@metromonial.com",
+    "phone": "01711000001",
+    "passwordHash": "$2b$10$esnyx/uf2FISAk8OGLZ0XebUzbkI3ILOFksFxhJyJKVZbl4gR.VKy",
+    "gender": "male",
+    "dateOfBirth": "1988-03-15",
+    "religion": "islam",
+    "role": "super_admin",
+    "status": "approved",
+    "verifications": {
+      "email": true,
+      "phone": true,
+      "photo": true,
+      "identity": true,
+      "education": true
+    },
+    "privacy": {
+      "hideProfile": true,
+      "hidePhotos": false,
+      "disableDiscovery": true,
+      "allowContactUnlock": true,
+      "requireMutualForContact": false
+    },
+    "avatar": "/images/male-3.jpg",
+    "createdAt": "2026-06-09T10:00:00.000Z",
+    "lastLoginAt": "2026-12-06T10:00:00.000Z"
+  },
+  {
+    "id": "ADM-1002",
+    "name": "Nabila Chowdhury",
+    "email": "admin@metromonial.com",
+    "phone": "01711000002",
+    "passwordHash": "$2b$10$esnyx/uf2FISAk8OGLZ0XebUzbkI3ILOFksFxhJyJKVZbl4gR.VKy",
+    "gender": "female",
+    "dateOfBirth": "1992-07-22",
+    "religion": "islam",
+    "role": "admin",
+    "status": "approved",
+    "verifications": {
+      "email": true,
+      "phone": true,
+      "photo": true,
+      "identity": true,
+      "education": true
+    },
+    "privacy": {
+      "hideProfile": true,
+      "hidePhotos": false,
+      "disableDiscovery": true,
+      "allowContactUnlock": true,
+      "requireMutualForContact": false
+    },
+    "avatar": "/images/female-1.jpg",
+    "createdAt": "2026-08-08T10:00:00.000Z",
+    "lastLoginAt": "2026-12-05T10:00:00.000Z"
+  },
+  {
+    "id": "USR-1001",
+    "name": "Tanvir Ahmed",
+    "email": "tanvir@example.com",
+    "phone": "01712345601",
+    "whatsapp": "01712345601",
+    "passwordHash": "$2b$10$j8qnZadT35H/FxDqqAgu6OB4Hf9/E6IbqkLkOryMnvVBp2n4riS4G",
+    "gender": "male",
+    "dateOfBirth": "1998-04-12",
+    "religion": "islam",
+    "role": "user",
+    "status": "approved",
+    "verifications": {
+      "email": true,
+      "phone": true,
+      "photo": true,
+      "identity": true,
+      "education": true
+    },
+    "privacy": {
+      "hideProfile": false,
+      "hidePhotos": false,
+      "disableDiscovery": false,
+      "allowContactUnlock": true,
+      "requireMutualForContact": false
+    },
+    "avatar": "/images/male-1.jpg",
+    "createdAt": "2026-10-22T10:00:00.000Z",
+    "lastLoginAt": "2026-12-06T10:00:00.000Z"
+  },
+  {
+    "id": "USR-1002",
+    "name": "Mehedi Hasan",
+    "email": "mehedi@example.com",
+    "phone": "01712345602",
+    "whatsapp": "01712345602",
+    "passwordHash": "$2b$10$j8qnZadT35H/FxDqqAgu6OB4Hf9/E6IbqkLkOryMnvVBp2n4riS4G",
+    "gender": "male",
+    "dateOfBirth": "1996-08-20",
+    "religion": "islam",
+    "role": "user",
+    "status": "approved",
+    "verifications": {
+      "email": true,
+      "phone": true,
+      "photo": true,
+      "identity": true,
+      "education": true
+    },
+    "privacy": {
+      "hideProfile": false,
+      "hidePhotos": false,
+      "disableDiscovery": false,
+      "allowContactUnlock": true,
+      "requireMutualForContact": false
+    },
+    "avatar": "/images/male-2.jpg",
+    "createdAt": "2026-11-01T10:00:00.000Z",
+    "lastLoginAt": "2026-12-05T10:00:00.000Z"
+  },
+  {
+    "id": "USR-1003",
+    "name": "Rafiul Islam",
+    "email": "rafiul@example.com",
+    "phone": "01712345603",
+    "whatsapp": "01712345603",
+    "passwordHash": "$2b$10$j8qnZadT35H/FxDqqAgu6OB4Hf9/E6IbqkLkOryMnvVBp2n4riS4G",
+    "gender": "male",
+    "dateOfBirth": "1997-02-14",
+    "religion": "islam",
+    "role": "user",
+    "status": "approved",
+    "verifications": {
+      "email": true,
+      "phone": true,
+      "photo": true,
+      "identity": true,
+      "education": true
+    },
+    "privacy": {
+      "hideProfile": false,
+      "hidePhotos": false,
+      "disableDiscovery": false,
+      "allowContactUnlock": true,
+      "requireMutualForContact": false
+    },
+    "avatar": "/images/male-3.jpg",
+    "createdAt": "2026-11-08T10:00:00.000Z",
+    "lastLoginAt": "2026-12-04T10:00:00.000Z"
+  },
+  {
+    "id": "USR-1004",
+    "name": "Shafiqul Alam",
+    "email": "shafiq@example.com",
+    "phone": "01712345604",
+    "passwordHash": "$2b$10$j8qnZadT35H/FxDqqAgu6OB4Hf9/E6IbqkLkOryMnvVBp2n4riS4G",
+    "gender": "male",
+    "dateOfBirth": "1999-05-08",
+    "religion": "islam",
+    "role": "user",
+    "status": "approved",
+    "verifications": {
+      "email": true,
+      "phone": true,
+      "photo": true,
+      "identity": true,
+      "education": false
+    },
+    "privacy": {
+      "hideProfile": false,
+      "hidePhotos": false,
+      "disableDiscovery": false,
+      "allowContactUnlock": true,
+      "requireMutualForContact": false
+    },
+    "avatar": "/images/male-4.jpg",
+    "createdAt": "2026-11-22T10:00:00.000Z",
+    "lastLoginAt": "2026-12-03T10:00:00.000Z"
+  },
+  {
+    "id": "USR-2001",
+    "name": "Farzana Yasmin",
+    "email": "farzana@example.com",
+    "phone": "01812345601",
+    "whatsapp": "01812345601",
+    "passwordHash": "$2b$10$j8qnZadT35H/FxDqqAgu6OB4Hf9/E6IbqkLkOryMnvVBp2n4riS4G",
+    "gender": "female",
+    "dateOfBirth": "2001-03-18",
+    "religion": "islam",
+    "role": "user",
+    "status": "approved",
+    "verifications": {
+      "email": true,
+      "phone": true,
+      "photo": true,
+      "identity": true,
+      "education": true
+    },
+    "privacy": {
+      "hideProfile": false,
+      "hidePhotos": false,
+      "disableDiscovery": false,
+      "allowContactUnlock": true,
+      "requireMutualForContact": false
+    },
+    "avatar": "/images/female-2.jpg",
+    "createdAt": "2026-10-27T10:00:00.000Z",
+    "lastLoginAt": "2026-12-06T10:00:00.000Z"
+  },
+  {
+    "id": "USR-2002",
+    "name": "Nusrat Jahan",
+    "email": "nusrat@example.com",
+    "phone": "01812345602",
+    "whatsapp": "01812345602",
+    "passwordHash": "$2b$10$j8qnZadT35H/FxDqqAgu6OB4Hf9/E6IbqkLkOryMnvVBp2n4riS4G",
+    "gender": "female",
+    "dateOfBirth": "2000-06-25",
+    "religion": "islam",
+    "role": "user",
+    "status": "approved",
+    "verifications": {
+      "email": true,
+      "phone": true,
+      "photo": true,
+      "identity": true,
+      "education": true
+    },
+    "privacy": {
+      "hideProfile": false,
+      "hidePhotos": false,
+      "disableDiscovery": false,
+      "allowContactUnlock": true,
+      "requireMutualForContact": false
+    },
+    "avatar": "/images/female-1.jpg",
+    "createdAt": "2026-11-04T10:00:00.000Z",
+    "lastLoginAt": "2026-12-05T10:00:00.000Z"
+  },
+  {
+    "id": "USR-2003",
+    "name": "Tahia Rahman",
+    "email": "tahia@example.com",
+    "phone": "01812345603",
+    "whatsapp": "01812345603",
+    "passwordHash": "$2b$10$j8qnZadT35H/FxDqqAgu6OB4Hf9/E6IbqkLkOryMnvVBp2n4riS4G",
+    "gender": "female",
+    "dateOfBirth": "2002-01-11",
+    "religion": "islam",
+    "role": "user",
+    "status": "approved",
+    "verifications": {
+      "email": true,
+      "phone": true,
+      "photo": true,
+      "identity": true,
+      "education": true
+    },
+    "privacy": {
+      "hideProfile": false,
+      "hidePhotos": false,
+      "disableDiscovery": false,
+      "allowContactUnlock": true,
+      "requireMutualForContact": false
+    },
+    "avatar": "/images/female-3.jpg",
+    "createdAt": "2026-11-16T10:00:00.000Z",
+    "lastLoginAt": "2026-12-05T10:00:00.000Z"
+  },
+  {
+    "id": "USR-2004",
+    "name": "Faria Tabassum",
+    "email": "faria@example.com",
+    "phone": "01812345604",
+    "whatsapp": "01812345604",
+    "passwordHash": "$2b$10$j8qnZadT35H/FxDqqAgu6OB4Hf9/E6IbqkLkOryMnvVBp2n4riS4G",
+    "gender": "female",
+    "dateOfBirth": "1999-09-30",
+    "religion": "islam",
+    "role": "user",
+    "status": "approved",
+    "verifications": {
+      "email": true,
+      "phone": true,
+      "photo": true,
+      "identity": true,
+      "education": true
+    },
+    "privacy": {
+      "hideProfile": false,
+      "hidePhotos": false,
+      "disableDiscovery": false,
+      "allowContactUnlock": true,
+      "requireMutualForContact": false
+    },
+    "avatar": "/images/female-4.jpg",
+    "createdAt": "2026-11-21T10:00:00.000Z",
+    "lastLoginAt": "2026-12-04T10:00:00.000Z"
+  },
+  {
+    "id": "USR-2005",
+    "name": "Tania Sultana",
+    "email": "tania@example.com",
+    "phone": "01812345605",
+    "passwordHash": "$2b$10$j8qnZadT35H/FxDqqAgu6OB4Hf9/E6IbqkLkOryMnvVBp2n4riS4G",
+    "gender": "female",
+    "dateOfBirth": "1999-11-12",
+    "religion": "islam",
+    "role": "user",
+    "status": "approved",
+    "verifications": {
+      "email": true,
+      "phone": true,
+      "photo": true,
+      "identity": true,
+      "education": false
+    },
+    "privacy": {
+      "hideProfile": false,
+      "hidePhotos": false,
+      "disableDiscovery": false,
+      "allowContactUnlock": true,
+      "requireMutualForContact": false
+    },
+    "avatar": "/images/female-2.jpg",
+    "createdAt": "2026-11-26T10:00:00.000Z",
+    "lastLoginAt": "2026-12-05T10:00:00.000Z"
+  },
+  {
+    "id": "USR-3001",
+    "name": "Sadia Akter",
+    "email": "sadia@example.com",
+    "phone": "01912345601",
+    "passwordHash": "$2b$10$j8qnZadT35H/FxDqqAgu6OB4Hf9/E6IbqkLkOryMnvVBp2n4riS4G",
+    "gender": "female",
+    "dateOfBirth": "1999-04-05",
+    "religion": "islam",
+    "role": "user",
+    "status": "pending",
+    "verifications": {
+      "email": true,
+      "phone": true,
+      "photo": true,
+      "identity": false,
+      "education": false
+    },
+    "privacy": {
+      "hideProfile": false,
+      "hidePhotos": false,
+      "disableDiscovery": false,
+      "allowContactUnlock": true,
+      "requireMutualForContact": false
+    },
+    "avatar": "/images/female-4.jpg",
+    "createdAt": "2026-12-05T10:00:00.000Z",
+    "lastLoginAt": "2026-12-06T10:00:00.000Z"
+  },
+  {
+    "id": "USR-3002",
+    "name": "Arif Hossain",
+    "email": "arif@example.com",
+    "phone": "01912345602",
+    "passwordHash": "$2b$10$j8qnZadT35H/FxDqqAgu6OB4Hf9/E6IbqkLkOryMnvVBp2n4riS4G",
+    "gender": "male",
+    "dateOfBirth": "1996-02-19",
+    "religion": "islam",
+    "role": "user",
+    "status": "pending",
+    "verifications": {
+      "email": true,
+      "phone": true,
+      "photo": true,
+      "identity": false,
+      "education": false
+    },
+    "privacy": {
+      "hideProfile": false,
+      "hidePhotos": false,
+      "disableDiscovery": false,
+      "allowContactUnlock": true,
+      "requireMutualForContact": false
+    },
+    "avatar": "/images/male-2.jpg",
+    "createdAt": "2026-12-05T10:00:00.000Z",
+    "lastLoginAt": "2026-12-06T10:00:00.000Z"
+  },
+  {
+    "id": "USR-3003",
+    "name": "Nusrat Islam",
+    "email": "nusrat.syl@example.com",
+    "phone": "01912345603",
+    "passwordHash": "$2b$10$j8qnZadT35H/FxDqqAgu6OB4Hf9/E6IbqkLkOryMnvVBp2n4riS4G",
+    "gender": "female",
+    "dateOfBirth": "2001-07-09",
+    "religion": "islam",
+    "role": "user",
+    "status": "pending",
+    "verifications": {
+      "email": true,
+      "phone": true,
+      "photo": true,
+      "identity": false,
+      "education": false
+    },
+    "privacy": {
+      "hideProfile": false,
+      "hidePhotos": false,
+      "disableDiscovery": false,
+      "allowContactUnlock": true,
+      "requireMutualForContact": false
+    },
+    "avatar": "/images/female-1.jpg",
+    "createdAt": "2026-12-05T10:00:00.000Z",
+    "lastLoginAt": "2026-12-06T10:00:00.000Z"
+  },
+  {
+    "id": "USR-3004",
+    "name": "Tanvir Rahman",
+    "email": "tanvir.raj@example.com",
+    "phone": "01912345604",
+    "passwordHash": "$2b$10$j8qnZadT35H/FxDqqAgu6OB4Hf9/E6IbqkLkOryMnvVBp2n4riS4G",
+    "gender": "male",
+    "dateOfBirth": "1997-10-21",
+    "religion": "islam",
+    "role": "user",
+    "status": "pending",
+    "verifications": {
+      "email": true,
+      "phone": true,
+      "photo": true,
+      "identity": false,
+      "education": false
+    },
+    "privacy": {
+      "hideProfile": false,
+      "hidePhotos": false,
+      "disableDiscovery": false,
+      "allowContactUnlock": true,
+      "requireMutualForContact": false
+    },
+    "avatar": "/images/male-3.jpg",
+    "createdAt": "2026-12-04T10:00:00.000Z",
+    "lastLoginAt": "2026-12-05T10:00:00.000Z"
+  },
+  {
+    "id": "USR-3005",
+    "name": "Rafi Chowdhury",
+    "email": "rafi@example.com",
+    "phone": "01912345605",
+    "passwordHash": "$2b$10$j8qnZadT35H/FxDqqAgu6OB4Hf9/E6IbqkLkOryMnvVBp2n4riS4G",
+    "gender": "male",
+    "dateOfBirth": "1998-06-14",
+    "religion": "islam",
+    "role": "user",
+    "status": "rejected",
+    "verifications": {
+      "email": true,
+      "phone": true,
+      "photo": true,
+      "identity": false,
+      "education": false
+    },
+    "privacy": {
+      "hideProfile": false,
+      "hidePhotos": false,
+      "disableDiscovery": false,
+      "allowContactUnlock": true,
+      "requireMutualForContact": false
+    },
+    "avatar": "/images/male-4.jpg",
+    "createdAt": "2026-11-30T10:00:00.000Z",
+    "lastLoginAt": "2026-12-04T10:00:00.000Z"
+  }
+]

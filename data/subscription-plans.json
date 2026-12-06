@@ -1,0 +1,113 @@
+[
+  {
+    "id": "PLAN-FREE",
+    "slug": "free",
+    "name": "Free",
+    "tagline": "Create your matrimonial profile and explore limited previews.",
+    "price": 0,
+    "durationDays": 365,
+    "limits": {
+      "profileViews": 5,
+      "interests": 2,
+      "contactUnlocks": 0
+    },
+    "features": [
+      "basic_search"
+    ],
+    "highlights": [
+      "Create 1 verified matrimonial profile",
+      "View up to 5 full profiles / month",
+      "Send 2 interests per month",
+      "Standard privacy controls"
+    ],
+    "isPopular": false,
+    "isActive": true,
+    "sortOrder": 0
+  },
+  {
+    "id": "PLAN-BASIC",
+    "slug": "basic",
+    "name": "Basic",
+    "tagline": "Essential tools for active partner discovery.",
+    "price": 499,
+    "durationDays": 30,
+    "limits": {
+      "profileViews": 30,
+      "interests": 15,
+      "contactUnlocks": 0
+    },
+    "features": [
+      "advanced_search",
+      "shortlist"
+    ],
+    "highlights": [
+      "View up to 30 profiles",
+      "Send 15 interests",
+      "Advanced search filters",
+      "Shortlist & private notes"
+    ],
+    "isPopular": false,
+    "isActive": true,
+    "sortOrder": 1
+  },
+  {
+    "id": "PLAN-PREMIUM",
+    "slug": "premium",
+    "name": "Premium",
+    "tagline": "Our most trusted plan for serious Bangladeshi families.",
+    "price": 999,
+    "durationDays": 30,
+    "limits": {
+      "profileViews": 100,
+      "interests": 50,
+      "contactUnlocks": 10
+    },
+    "features": [
+      "advanced_search",
+      "shortlist",
+      "profile_visitors",
+      "priority_visibility",
+      "contact_unlock"
+    ],
+    "highlights": [
+      "View up to 100 profiles",
+      "Send 50 interests",
+      "Unlock contact (10 profiles)",
+      "See who viewed your profile"
+    ],
+    "isPopular": true,
+    "isActive": true,
+    "sortOrder": 2
+  },
+  {
+    "id": "PLAN-PLATINUM",
+    "slug": "platinum",
+    "name": "Platinum",
+    "tagline": "Maximum visibility, priority support & exclusive reach.",
+    "price": 1999,
+    "durationDays": 30,
+    "limits": {
+      "profileViews": 300,
+      "interests": 150,
+      "contactUnlocks": 30
+    },
+    "features": [
+      "advanced_search",
+      "shortlist",
+      "profile_visitors",
+      "priority_visibility",
+      "contact_unlock",
+      "featured_placement",
+      "priority_support"
+    ],
+    "highlights": [
+      "View up to 300 profiles",
+      "Send 150 interests",
+      "Unlock contact (30 profiles)",
+      "Featured profile placement"
+    ],
+    "isPopular": false,
+    "isActive": true,
+    "sortOrder": 3
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "INT-1001",
+    "senderId": "USR-1001",
+    "receiverId": "USR-2001",
+    "status": "accepted",
+    "message": "Assalamu Alaikum! Both our families are from Dhaka and I really appreciated your profile values.",
+    "createdAt": "2026-12-02T10:00:00.000Z",
+    "updatedAt": "2026-12-03T10:00:00.000Z"
+  },
+  {
+    "id": "INT-1002",
+    "senderId": "USR-2002",
+    "receiverId": "USR-1001",
+    "status": "pending",
+    "message": "Hello Tanvir, my parents and I liked your educational and family background.",
+    "createdAt": "2026-12-05T10:00:00.000Z",
+    "updatedAt": "2026-12-05T10:00:00.000Z"
+  },
+  {
+    "id": "INT-1003",
+    "senderId": "USR-2003",
+    "receiverId": "USR-1001",
+    "status": "pending",
+    "message": "Assalamu Alaikum! Would love to connect our families if you find my profile suitable.",
+    "createdAt": "2026-12-05T22:00:00.000Z",
+    "updatedAt": "2026-12-05T22:00:00.000Z"
+  },
+  {
+    "id": "INT-1004",
+    "senderId": "USR-1001",
+    "receiverId": "USR-2004",
+    "status": "pending",
+    "message": "Hi Faria, impressed by your architecture career and family background.",
+    "createdAt": "2026-12-04T10:00:00.000Z",
+    "updatedAt": "2026-12-04T10:00:00.000Z"
+  }
+]

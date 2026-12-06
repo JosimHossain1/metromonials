@@ -1,0 +1,23 @@
+[
+  {
+    "id": "RPT-1001",
+    "reporterId": "USR-2001",
+    "reportedUserId": "USR-3005",
+    "reportedProfileId": "PRO-3005",
+    "reason": "Fake Information",
+    "details": "Occupation and graduation year listed on profile seem inconsistent during preliminary verification.",
+    "status": "pending",
+    "createdAt": "2026-12-05T10:00:00.000Z"
+  },
+  {
+    "id": "RPT-1002",
+    "reporterId": "USR-1002",
+    "reportedUserId": "USR-3005",
+    "reportedProfileId": "PRO-3005",
+    "reason": "Suspicious Activity",
+    "details": "Requested external contact details before verification.",
+    "status": "reviewing",
+    "adminNote": "Investigating account history and photo authenticity.",
+    "createdAt": "2026-12-04T10:00:00.000Z"
+  }
+]

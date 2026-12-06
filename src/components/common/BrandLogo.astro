@@ -1,0 +1,59 @@
+---
+interface Props {
+  theme?: 'dark' | 'light';
+  subtitle?: string;
+  badge?: string;
+  size?: 'sm' | 'md' | 'lg';
+  href?: string;
+}
+
+const {
+  theme = 'dark',
+  subtitle,
+  badge,
+  size = 'md',
+  href = '/',
+} = Astro.props;
+
+const textColor = theme === 'light' ? 'text-white' : 'text-burgundy-800';
+const subColor = theme === 'light' ? 'text-white/75' : 'text-ink-400';
+const iconSize = size === 'lg' ? 'w-10 h-10' : size === 'sm' ? 'w-7 h-7' : 'w-9 h-9';
+const titleSize = size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-lg' : 'text-[1.45rem]';
+---
+
+<a href={href} class="inline-flex items-center gap-2.5 group select-none">
+  <span class:list={['shrink-0 inline-flex items-center justify-center', iconSize]}>
+    <svg viewBox="0 0 44 40" fill="none" class="w-full h-full">
+      <path
+        d="M15.5 7C9.7 7 5 11.6 5 17.4C5 25.5 15.8 32.8 22 36.2C28.2 32.8 39 25.5 39 17.4C39 11.6 34.3 7 28.5 7C25.2 7 22.8 8.8 22 11.2C21.2 8.8 18.8 7 15.5 7Z"
+        stroke={theme === 'light' ? '#E5BC5E' : '#8A1F3A'}
+        stroke-width="2.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M22 12.2C24.2 10 27.6 10 29.8 12.2C32 14.4 32 18.2 29.4 20.8L22 28.2L14.6 20.8C12 18.2 12 14.4 14.2 12.2"
+        stroke={theme === 'light' ? '#F6D88C' : '#C89B3C'}
+        stroke-width="1.9"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <circle cx="22" cy="6.5" r="2.1" fill={theme === 'light' ? '#E5BC5E' : '#C89B3C'} />
+    </svg>
+  </span>
+  <div class="flex flex-col leading-tight">
+    <span class:list={['font-display font-bold tracking-tight transition-opacity group-hover:opacity-90', titleSize, textColor]}>
+      Metromonial
+    </span>
+    {subtitle && (
+      <span class:list={['text-[10.5px] font-medium tracking-wide mt-0.5', subColor]}>
+        {subtitle}
+      </span>
+    )}
+    {badge && (
+      <span class="mt-1 inline-flex w-fit items-center rounded-full bg-gold-500/20 border border-gold-400/35 px-2.5 py-0.5 text-[10px] font-semibold text-gold-400 tracking-wide">
+        {badge}
+      </span>
+    )}
+  </div>
+</a>

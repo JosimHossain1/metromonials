@@ -1,0 +1,33 @@
+<div
+  id="metro-toast-container"
+  class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none no-print"
+></div>
+
+<script is:inline>
+  window.showToast = function (message, type = 'success') {
+    const container = document.getElementById('metro-toast-container');
+    if (!container) return;
+
+    const palette = {
+      success: 'bg-[#1F6E4A] text-white border-[#195A3C]',
+      error: 'bg-[#9E243B] text-white border-[#7E1B2E]',
+      info: 'bg-[#6E162B] text-white border-[#581022]',
+      warning: 'bg-[#B8862B] text-white border-[#9A6F20]',
+    };
+
+    const el = document.createElement('div');
+    el.className = `pointer-events-auto flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-xl transition-all duration-300 translate-y-2 opacity-0 ${palette[type] || palette.info}`;
+    el.innerHTML = `<span>${message}</span><button type="button" class="text-white/80 hover:text-white text-lg leading-none">&times;</button>`;
+    el.querySelector('button').onclick = () => el.remove();
+    container.appendChild(el);
+
+    requestAnimationFrame(() => {
+      el.classList.remove('translate-y-2', 'opacity-0');
+    });
+
+    setTimeout(() => {
+      el.classList.add('opacity-0', 'translate-y-2');
+      setTimeout(() => el.remove(), 300);
+    }, 4200);
+  };
+</script>
