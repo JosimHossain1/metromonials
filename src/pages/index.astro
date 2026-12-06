@@ -1,0 +1,37 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import HeroSection from '../components/landing/HeroSection.astro';
+import TrustStats from '../components/landing/TrustStats.astro';
+import WhyMetromonial from '../components/landing/WhyMetromonial.astro';
+import FeaturedProfiles from '../components/landing/FeaturedProfiles.astro';
+import HowItWorks from '../components/landing/HowItWorks.astro';
+import SmartMatchSection from '../components/landing/SmartMatchSection.astro';
+import PricingSection from '../components/landing/PricingSection.astro';
+import SuccessStories from '../components/landing/SuccessStories.astro';
+import SafetySection from '../components/landing/SafetySection.astro';
+import FaqSection from '../components/landing/FaqSection.astro';
+import AppBannerCta from '../components/landing/AppBannerCta.astro';
+import { AdminService } from '../services/AdminService';
+import { ProfileService } from '../services/ProfileService';
+import { SubscriptionService } from '../services/SubscriptionService';
+
+const [settings, featuredProfiles, plans] = await Promise.all([
+  AdminService.getSettings(),
+  ProfileService.getPublicFeaturedProfiles(8),
+  SubscriptionService.listPlans(true),
+]);
+---
+
+<MainLayout title="Metromonial — Bangladesh's Trusted Matrimonial Platform">
+  <HeroSection settings={settings} />
+  <TrustStats stats={settings.stats} />
+  <WhyMetromonial />
+  <FeaturedProfiles profiles={featuredProfiles} />
+  <HowItWorks />
+  <SmartMatchSection />
+  <PricingSection plans={plans} />
+  <SuccessStories settings={settings} />
+  <SafetySection />
+  <FaqSection faqs={settings.faqs} />
+  <AppBannerCta />
+</MainLayout>

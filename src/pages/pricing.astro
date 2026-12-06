@@ -1,0 +1,107 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import PricingSection from '../components/landing/PricingSection.astro';
+import FaqSection from '../components/landing/FaqSection.astro';
+import Icon from '../components/common/Icon.astro';
+import { SubscriptionService } from '../services/SubscriptionService';
+import { AdminService } from '../services/AdminService';
+
+const [plans, settings] = await Promise.all([
+  SubscriptionService.listPlans(true),
+  AdminService.getSettings(),
+]);
+---
+
+<MainLayout title="Membership Plans — Metromonial">
+  <section class="bg-gradient-to-b from-[#F7ECE8] to-cream-100 pt-14 pb-6 text-center">
+    <div class="mx-auto max-w-3xl px-4">
+      <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-burgundy-800">
+        Transparent Membership
+      </p>
+      <h1 class="mt-2 font-display text-4xl font-bold text-ink-900 sm:text-5xl">
+        Simple Plans Built for Serious Connections
+      </h1>
+      <p class="mt-3 text-sm text-ink-600 sm:text-base">
+        Every unique profile counts only once toward your monthly quota. Reopening an already viewed profile never costs an extra view.
+      </p>
+    </div>
+  </section>
+
+  <PricingSection plans={plans} showFreeCard={true} />
+
+  <!-- Comparison Table -->
+  <section class="mx-auto max-w-6xl px-4 pb-14 sm:px-6 lg:px-8">
+    <div class="metro-card overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-blush-50 border-b border-blush-200 text-xs uppercase tracking-wider text-burgundy-900">
+          <tr>
+            <th class="px-6 py-4 font-bold">Feature Comparison</th>
+            {plans.map((p) => (
+              <th class="px-6 py-4 text-center font-bold">{p.name}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-blush-100 text-ink-700">
+          <tr>
+            <td class="px-6 py-3.5 font-medium">Monthly Full Profile Views</td>
+            {plans.map((p) => (
+              <td class="px-6 py-3.5 text-center font-bold text-ink-900">{p.limits.profileViews}</td>
+            ))}
+          </tr>
+          <tr>
+            <td class="px-6 py-3.5 font-medium">Interest Requests / Month</td>
+            {plans.map((p) => (
+              <td class="px-6 py-3.5 text-center font-bold text-ink-900">{p.limits.interests}</td>
+            ))}
+          </tr>
+          <tr>
+            <td class="px-6 py-3.5 font-medium">Verified Contact Unlocks</td>
+            {plans.map((p) => (
+              <td class="px-6 py-3.5 text-center font-bold text-burgundy-800">
+                {p.limits.contactUnlocks > 0 ? p.limits.contactUnlocks : '—'}
+              </td>
+            ))}
+          </tr>
+          <tr>
+            <td class="px-6 py-3.5 font-medium">Advanced Search Filters</td>
+            {plans.map((p) => (
+              <td class="px-6 py-3.5 text-center">
+                {p.features.includes('advanced_search') ? (
+                  <Icon name="check" class="w-4 h-4 mx-auto text-emerald-600" />
+                ) : (
+                  <span class="text-ink-400">—</span>
+                )}
+              </td>
+            ))}
+          </tr>
+          <tr>
+            <td class="px-6 py-3.5 font-medium">See Profile Visitors</td>
+            {plans.map((p) => (
+              <td class="px-6 py-3.5 text-center">
+                {p.features.includes('profile_visitors') ? (
+                  <Icon name="check" class="w-4 h-4 mx-auto text-emerald-600" />
+                ) : (
+                  <span class="text-ink-400">—</span>
+                )}
+              </td>
+            ))}
+          </tr>
+          <tr>
+            <td class="px-6 py-3.5 font-medium">Featured Profile Placement</td>
+            {plans.map((p) => (
+              <td class="px-6 py-3.5 text-center">
+                {p.features.includes('featured_placement') ? (
+                  <Icon name="check" class="w-4 h-4 mx-auto text-emerald-600" />
+                ) : (
+                  <span class="text-ink-400">—</span>
+                )}
+              </td>
+            ))}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <FaqSection faqs={settings.faqs} />
+</MainLayout>

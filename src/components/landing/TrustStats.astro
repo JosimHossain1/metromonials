@@ -1,0 +1,35 @@
+---
+import Icon from '../common/Icon.astro';
+import type { SiteSettings } from '../../types/models';
+
+interface Props {
+  stats: SiteSettings['stats'];
+}
+
+const { stats } = Astro.props;
+
+const items = [
+  { icon: 'users', value: stats.registeredMembers, label: 'Registered Members' },
+  { icon: 'shieldCheck', value: stats.verifiedProfiles, label: 'Verified Profiles' },
+  { icon: 'heart', value: stats.successfulMatches, label: 'Successful Matches' },
+  { icon: 'star', value: stats.satisfaction, label: 'User Satisfaction' },
+];
+---
+
+<section class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+  <div class="grid grid-cols-2 gap-6 sm:gap-8 lg:grid-cols-4">
+    {items.map((item) => (
+      <div class="flex items-center justify-center gap-3.5 rounded-2xl bg-transparent px-3 py-2">
+        <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blush-100 text-burgundy-800 border border-blush-200/80">
+          <Icon name={item.icon} class="w-5 h-5" />
+        </span>
+        <div>
+          <p class="font-sans text-xl font-extrabold tracking-tight text-ink-900 sm:text-2xl">
+            {item.value}
+          </p>
+          <p class="text-xs font-medium text-ink-600">{item.label}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>

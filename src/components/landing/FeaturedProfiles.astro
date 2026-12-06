@@ -1,0 +1,90 @@
+---
+import Icon from '../common/Icon.astro';
+import { capitalize } from '../../lib/helpers';
+import type { SafeProfileCard } from '../../types/models';
+
+interface Props {
+  profiles: SafeProfileCard[];
+}
+
+const { profiles } = Astro.props;
+---
+
+<section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+  <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+    <!-- Left Intro Column -->
+    <div class="lg:col-span-3 space-y-4">
+      <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-burgundy-800">
+        Featured Profiles
+      </p>
+      <h2 class="font-display text-3xl font-bold leading-tight text-burgundy-900 sm:text-[2.1rem]">
+        Meet Our Verified Members
+      </h2>
+      <p class="text-sm leading-relaxed text-ink-600">
+        Explore genuine, admin-approved profiles from across Bangladesh. Personal contact information remains protected by default.
+      </p>
+      <div class="pt-2">
+        <a
+          href="/dashboard/discover"
+          class="metro-btn-outline inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold"
+        >
+          <span>Browse All Profiles</span>
+          <Icon name="arrowRight" class="w-3.5 h-3.5" />
+        </a>
+      </div>
+    </div>
+
+    <!-- Right Profile Carousel Grid -->
+    <div class="lg:col-span-9 relative">
+      <div
+        id="featured-carousel"
+        class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      >
+        {profiles.slice(0, 4).map((p) => (
+          <a
+            href={`/dashboard/profile/${p.id}`}
+            class="group metro-card overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
+          >
+            <div class="relative aspect-[4/4.2] overflow-hidden bg-blush-100">
+              <img
+                src={p.mainPhoto}
+                alt={`${capitalize(p.gender)} member from ${p.district}`}
+                loading="lazy"
+                class:list={[
+                  'h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105',
+                  p.hidePhotos && 'blur-md scale-105',
+                ]}
+              />
+              {p.verifications.identity && (
+                <span class="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/92 px-2.5 py-1 text-[10px] font-bold text-burgundy-800 shadow-sm">
+                  <Icon name="shieldCheck" class="w-3 h-3 text-gold-600" />
+                  Verified
+                </span>
+              )}
+              <span class="absolute right-3 bottom-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-burgundy-800 shadow-md transition-transform group-hover:scale-110">
+                <Icon name="heart" class="w-4 h-4" />
+              </span>
+            </div>
+
+            <div class="p-4 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <p class="text-sm font-bold text-ink-900">
+                  {capitalize(p.gender)}, {p.age}
+                </p>
+                <span class="text-[11px] font-semibold text-ink-400">{p.id}</span>
+              </div>
+              <p class="flex items-center gap-1.5 text-xs text-ink-600 truncate">
+                <Icon name="graduationCap" class="w-3.5 h-3.5 shrink-0 text-burgundy-700" />
+                <span class="truncate">{p.education}</span>
+              </p>
+              <p class="flex items-center gap-1.5 text-xs text-ink-600">
+                <Icon name="mapPin" class="w-3.5 h-3.5 shrink-0 text-burgundy-700" />
+                <span>{p.district}</span>
+              </p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

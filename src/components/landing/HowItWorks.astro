@@ -1,0 +1,58 @@
+---
+import Icon from '../common/Icon.astro';
+
+const steps = [
+  {
+    icon: 'user',
+    title: '1. Register',
+    desc: 'Create your account in just a few minutes for yourself or a family member.',
+  },
+  {
+    icon: 'fileText',
+    title: '2. Create Profile',
+    desc: 'Complete your 7-step biodata, add photos, and get admin verified.',
+  },
+  {
+    icon: 'search',
+    title: '3. Find Matches',
+    desc: 'Discover compatible opposite-gender profiles with smart matching.',
+  },
+  {
+    icon: 'heart',
+    title: '4. Connect',
+    desc: 'Send interest, unlock verified contacts, and begin your journey.',
+  },
+];
+---
+
+<section id="how-it-works" class="border-y border-blush-200/80 bg-[#F7ECE8]/70 py-16">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+      <div class="lg:col-span-3">
+        <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-burgundy-800">
+          How It Works
+        </p>
+        <h2 class="mt-2 font-display text-3xl font-bold leading-tight text-burgundy-900">
+          A Simple Journey to Your Perfect Match
+        </h2>
+      </div>
+
+      <div class="lg:col-span-9 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map((step, index) => (
+          <div class="relative flex flex-col items-center text-center px-2">
+            <div class="relative inline-flex h-14 w-14 items-center justify-center rounded-full bg-white border border-blush-200 text-burgundy-800 shadow-sm">
+              <Icon name={step.icon} class="w-5 h-5" />
+            </div>
+            {index < steps.length - 1 && (
+              <div class="hidden lg:block absolute top-7 -right-4 text-burgundy-600/45">
+                <Icon name="arrowRight" class="w-5 h-5" />
+              </div>
+            )}
+            <h3 class="mt-4 text-sm font-bold text-ink-900">{step.title}</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-ink-600">{step.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

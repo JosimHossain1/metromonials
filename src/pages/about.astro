@@ -1,0 +1,55 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import Icon from '../components/common/Icon.astro';
+import { AdminService } from '../services/AdminService';
+
+const settings = await AdminService.getSettings();
+---
+
+<MainLayout title="About Us & Safety — Metromonial">
+  <section class="bg-gradient-to-b from-[#F7ECE8] to-cream-100 py-16">
+    <div class="mx-auto max-w-4xl px-4 text-center">
+      <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-burgundy-800">
+        Our Story & Values
+      </p>
+      <h1 class="mt-2 font-display text-4xl font-bold text-ink-900 sm:text-5xl">
+        Dignified Matchmaking for Modern Bangladeshi Families
+      </h1>
+      <p class="mt-5 text-base leading-relaxed text-ink-700">
+        {settings.aboutContent}
+      </p>
+    </div>
+  </section>
+
+  <section id="safety" class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
+      <div class="metro-card p-8 space-y-4">
+        <div class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-blush-100 text-burgundy-800">
+          <Icon name="shieldCheck" class="w-6 h-6" />
+        </div>
+        <h2 class="font-display text-2xl font-bold text-ink-900">Safety Guidelines</h2>
+        <ul class="space-y-3 text-sm text-ink-700">
+          {settings.safetyGuidelines.map((rule) => (
+            <li class="flex items-start gap-2.5">
+              <Icon name="checkCircle" class="w-4 h-4 shrink-0 mt-0.5 text-burgundy-800" />
+              <span>{rule}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div id="privacy" class="metro-card p-8 space-y-4">
+        <div class="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-100 text-gold-600">
+          <Icon name="lock" class="w-6 h-6" />
+        </div>
+        <h2 class="font-display text-2xl font-bold text-ink-900">Privacy & Gender Visibility Policy</h2>
+        <p class="text-sm leading-relaxed text-ink-700">
+          Metromonial enforces opposite-gender visibility strictly on the server across all pages and APIs. Male accounts can only discover admin-approved female profiles, and female accounts can only discover admin-approved male profiles.
+        </p>
+        <p class="text-sm leading-relaxed text-ink-700">
+          Phone numbers, email addresses, and WhatsApp numbers are stripped from all public and preview responses. Members can hide their photos, disable discovery temporarily, require mutual connection before contact unlock, or block/report suspicious accounts at any time.
+        </p>
+      </div>
+    </div>
+  </section>
+</MainLayout>

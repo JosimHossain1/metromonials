@@ -1,0 +1,53 @@
+---
+import PlanCard from '../subscription/PlanCard.astro';
+import type { SubscriptionPlan } from '../../types/models';
+
+interface Props {
+  plans: SubscriptionPlan[];
+  showFreeCard?: boolean;
+}
+
+const { plans, showFreeCard = false } = Astro.props;
+const visiblePlans = showFreeCard ? plans : plans.filter((p) => p.price > 0);
+const freePlan = plans.find((p) => p.price === 0);
+---
+
+<section id="pricing" class="relative overflow-hidden py-16 sm:py-20">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+      <!-- Intro Column (matching Screenshot 1) -->
+      {!showFreeCard && (
+        <div class="lg:col-span-3 space-y-3.5">
+          <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-burgundy-800">
+            Membership Plans
+          </p>
+          <h2 class="font-display text-3xl font-bold leading-tight text-burgundy-900 sm:text-[2.1rem]">
+            Choose the Right Plan for You
+          </h2>
+          <p class="text-sm leading-relaxed text-ink-600">
+            Get more visibility, unlock verified contacts, and connect meaningfully with your preferred matches.
+          </p>
+          {freePlan && (
+            <div class="rounded-2xl border border-blush-200 bg-blush-50 p-4 text-xs text-ink-700 space-y-1.5">
+              <p class="font-bold text-burgundy-800">Start with Free Plan (৳0)</p>
+              <p>Create your profile, view up to {freePlan.limits.profileViews} full profiles, and send {freePlan.limits.interests} interests/month.</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      <!-- Cards Grid -->
+      <div
+        class:list={[
+          showFreeCard
+            ? 'lg:col-span-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4'
+            : 'lg:col-span-9 grid grid-cols-1 gap-5 md:grid-cols-3',
+        ]}
+      >
+        {visiblePlans.map((plan) => (
+          <PlanCard plan={plan} />
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

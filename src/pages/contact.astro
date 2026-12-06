@@ -1,0 +1,95 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import Icon from '../components/common/Icon.astro';
+import { AdminService } from '../services/AdminService';
+
+const settings = await AdminService.getSettings();
+---
+
+<MainLayout title="Contact Us — Metromonial">
+  <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-5 space-y-5">
+        <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-burgundy-800">
+          Get In Touch
+        </p>
+        <h1 class="font-display text-4xl font-bold text-ink-900">
+          We're Here to Support Your Family's Journey
+        </h1>
+        <p class="text-sm leading-relaxed text-ink-600">
+          Have questions about profile verification, family-assisted registration, or subscription plans? Reach out to our Dhaka support team.
+        </p>
+
+        <div class="space-y-3 pt-2">
+          <div class="metro-blush-card p-4 flex items-center gap-3.5">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white text-burgundy-800">
+              <Icon name="mail" class="w-5 h-5" />
+            </span>
+            <div>
+              <p class="text-xs font-semibold text-ink-400">Email Support</p>
+              <p class="text-sm font-bold text-ink-900">{settings.contactEmail}</p>
+            </div>
+          </div>
+          <div class="metro-blush-card p-4 flex items-center gap-3.5">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white text-burgundy-800">
+              <Icon name="phone" class="w-5 h-5" />
+            </span>
+            <div>
+              <p class="text-xs font-semibold text-ink-400">Helpline (10 AM – 8 PM BST)</p>
+              <p class="text-sm font-bold text-ink-900">{settings.contactPhone}</p>
+            </div>
+          </div>
+          <div class="metro-blush-card p-4 flex items-center gap-3.5">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white text-burgundy-800">
+              <Icon name="mapPin" class="w-5 h-5" />
+            </span>
+            <div>
+              <p class="text-xs font-semibold text-ink-400">Dhaka Office</p>
+              <p class="text-sm font-bold text-ink-900">{settings.officeAddress}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <form id="contact-form" class="metro-card p-7 sm:p-9 space-y-4">
+          <h2 class="font-display text-2xl font-bold text-ink-900">Send Us a Message</h2>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label class="metro-label">Full Name</label>
+              <input type="text" required class="metro-input" placeholder="Your name" />
+            </div>
+            <div>
+              <label class="metro-label">Email or Phone</label>
+              <input type="text" required class="metro-input" placeholder="017XXXXXXXX or email" />
+            </div>
+          </div>
+          <div>
+            <label class="metro-label">Subject</label>
+            <select class="metro-input">
+              <option>Profile Verification Help</option>
+              <option>Subscription & Billing</option>
+              <option>Safety & Reporting</option>
+              <option>General Inquiry</option>
+            </select>
+          </div>
+          <div>
+            <label class="metro-label">Message</label>
+            <textarea rows="4" required class="metro-input" placeholder="How can our team help you?"></textarea>
+          </div>
+          <button type="submit" class="metro-btn-primary rounded-full px-7 py-3 text-sm font-bold cursor-pointer">
+            Send Message
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    document.getElementById('contact-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      e.target.reset();
+      window.showToast?.('Your message has been received. Our team will respond within 24 hours.', 'success');
+    });
+  </script>
+</MainLayout>

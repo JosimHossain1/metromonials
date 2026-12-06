@@ -1,0 +1,52 @@
+---
+import Icon from '../common/Icon.astro';
+
+const pillars = [
+  {
+    icon: 'shieldCheck',
+    title: 'Verified Profiles',
+    description: 'Admin-approved and identity-verified members reviewed before appearing in discovery.',
+  },
+  {
+    icon: 'users',
+    title: 'Family Friendly',
+    description: 'Create and manage matrimonial profiles together with parents and trusted family members.',
+  },
+  {
+    icon: 'lock',
+    title: 'Privacy First',
+    description: 'Opposite-gender visibility and hidden contact info stay strictly under your control.',
+  },
+  {
+    icon: 'target',
+    title: 'Smart Match',
+    description: 'Find compatible partners automatically based on mutual preferences and family values.',
+  },
+];
+---
+
+<section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+  <div class="mx-auto max-w-2xl text-center">
+    <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-burgundy-800">
+      Why Metromonial
+    </p>
+    <h2 class="mt-2 font-display text-3xl font-bold text-ink-900 sm:text-4xl">
+      A Safe, Trusted and Modern Matrimonial Platform
+    </h2>
+    <p class="mt-3 text-sm leading-relaxed text-ink-600 sm:text-[15px]">
+      We go beyond a simple profile listing. Metromonial is built with trust, privacy, and the uniqueness of Bangladeshi families in mind.
+    </p>
+  </div>
+
+  <div class="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    {pillars.map((item) => (
+      <div class="metro-blush-card p-6 text-center transition-all duration-200 hover:-translate-y-1 hover:shadow-md">
+        <div class="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-burgundy-800 shadow-sm border border-blush-200">
+          <Icon name={item.icon} class="w-5 h-5" />
+        </div>
+        <h3 class="mt-4 font-sans text-base font-bold text-ink-900">{item.title}</h3>
+        <p class="mt-2 text-xs leading-relaxed text-ink-600">{item.description}</p>
+      </div>
+    ))}
+  </div>
+</section>
