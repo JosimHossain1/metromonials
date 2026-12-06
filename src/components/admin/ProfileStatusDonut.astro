@@ -1,0 +1,80 @@
+---
+interface Props {
+  approved: number;
+  pending: number;
+  rejected: number;
+  suspended: number;
+}
+
+const { approved, pending, rejected, suspended } = Astro.props;
+const total = Math.max(1, approved + pending + rejected + suspended);
+
+const segments = [
+  { label: 'Approved', value: approved, color: '#8A1F3A' },
+  { label: 'Pending', value: pending, color: '#D4A543' },
+  { label: 'Rejected', value: rejected, color: '#E8B8C1' },
+  { label: 'Suspended', value: suspended, color: '#CFC8CA' },
+];
+
+const radius = 56;
+const circumference = 2 * Math.PI * radius;
+let offsetAcc = 0;
+
+const arcs = segments.map((s) => {
+  const frac = s.value / total;
+  const dash = frac * circumference;
+  const offset = -offsetAcc;
+  offsetAcc += dash;
+  return {
+    ...s,
+    pct: Math.round(frac * 1000) / 10,
+    dashArray: `${dash} ${circumference - dash}`,
+    dashOffset: offset,
+  };
+});
+---
+
+<div class="metro-card p-5 sm:p-6 flex flex-col justify-between">
+  <h2 class="font-display text-lg font-bold text-burgundy-900 mb-4">Profile Status</h2>
+
+  <div class="flex flex-col sm:flex-row items-center gap-6 my-auto">
+    <!-- SVG Donut -->
+    <div class="relative h-40 w-40 shrink-0">
+      <svg viewBox="0 0 150 150" class="h-full w-full -rotate-90">
+        <circle cx="75" cy="75" r={radius} fill="none" stroke="#F4EAE7" stroke-width="20" />
+        {arcs.map((a) => (
+          <circle
+            cx="75"
+            cy="75"
+            r={radius}
+            fill="none"
+            stroke={a.color}
+            stroke-width="20"
+            stroke-dasharray={a.dashArray}
+            stroke-dashoffset={a.dashOffset}
+          />
+        ))}
+      </svg>
+      <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+        <span class="text-xl font-extrabold text-burgundy-900">{approved + pending + rejected + suspended}</span>
+        <span class="text-[10.5px] font-medium text-ink-400">Total Profiles</span>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="flex-1 w-full space-y-2.5 text-xs">
+      {arcs.map((a) => (
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="h-2.5 w-2.5 rounded-full shrink-0" style={`background:${a.color}`}></span>
+            <span class="font-medium text-ink-700">{a.label}</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold text-ink-900">{a.value}</span>
+            <span class="text-ink-400">({a.pct}%)</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>

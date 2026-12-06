@@ -1,0 +1,288 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import Icon from '../../components/common/Icon.astro';
+import RegistrationChart from '../../components/admin/RegistrationChart.astro';
+import ProfileStatusDonut from '../../components/admin/ProfileStatusDonut.astro';
+import { AdminService } from '../../services/AdminService';
+import { calculateAge, formatBDT, formatDate, timeAgo } from '../../lib/helpers';
+
+const overview = await AdminService.getDashboardOverview();
+const { kpis, monthlyRegistrations, pendingApprovalsList, recentSubscriptions } = overview;
+
+const kpiCards = [
+  {
+    label: 'Total Members',
+    value: kpis.totalMembers.toLocaleString(),
+    trend: '+12.5%',
+    icon: 'users',
+    bg: 'bg-[#FBEFF0] border-[#F3DCE0]',
+    iconColor: 'text-burgundy-800',
+  },
+  {
+    label: 'Male Members',
+    value: kpis.maleMembers.toLocaleString(),
+    trend: '+11.2%',
+    icon: 'mars',
+    bg: 'bg-[#FBF4EB] border-[#F3E5D2]',
+    iconColor: 'text-gold-600',
+  },
+  {
+    label: 'Female Members',
+    value: kpis.femaleMembers.toLocaleString(),
+    trend: '+13.9%',
+    icon: 'venus',
+    bg: 'bg-[#FCEFF3] border-[#F4DAE2]',
+    iconColor: 'text-burgundy-700',
+  },
+  {
+    label: 'Active Subscriptions',
+    value: kpis.activeSubscriptions.toLocaleString(),
+    trend: '+18.4%',
+    icon: 'layers',
+    bg: 'bg-[#FAF3EA] border-[#F0E2CE]',
+    iconColor: 'text-gold-600',
+  },
+  {
+    label: 'Total Revenue',
+    value: formatBDT(kpis.totalRevenue),
+    trend: '+21.7%',
+    icon: 'coins',
+    bg: 'bg-[#FBF6E8] border-[#EFE3C2]',
+    iconColor: 'text-gold-600',
+  },
+];
+---
+
+<AdminLayout
+  title="Admin Overview"
+  pageTitle="Admin Dashboard"
+  pageSubtitle="Manage users, profiles, subscriptions and platform activities"
+>
+  <!-- Top 5 KPI Cards (matching Screenshot 3) -->
+  <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+    {kpiCards.map((card) => (
+      <div class:list={['rounded-2xl border p-4 sm:p-5 transition-transform hover:-translate-y-0.5', card.bg]}>
+        <div class:list={['mb-3 inline-flex', card.iconColor]}>
+          <Icon name={card.icon} class="w-6 h-6" />
+        </div>
+        <p class="text-2xl font-extrabold tracking-tight text-burgundy-900">{card.value}</p>
+        <p class="mt-0.5 text-xs font-medium text-ink-600">{card.label}</p>
+        <p class="mt-1.5 text-[11px] font-bold text-emerald-700">↑ {card.trend}</p>
+      </div>
+    ))}
+  </section>
+
+  <!-- Charts Row -->
+  <section class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+    <div class="lg:col-span-7">
+      <RegistrationChart data={monthlyRegistrations} />
+    </div>
+    <div class="lg:col-span-5">
+      <ProfileStatusDonut
+        approved={kpis.approvedProfiles}
+        pending={kpis.pendingApprovals}
+        rejected={kpis.rejectedProfiles}
+        suspended={kpis.suspendedUsers}
+      />
+    </div>
+  </section>
+
+  <!-- Pending Approvals + Recent Subscriptions -->
+  <section class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+    <!-- Pending Profile Approvals -->
+    <div class="lg:col-span-7 metro-card p-5 sm:p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <Icon name="clipboardCheck" class="w-5 h-5 text-burgundy-800" />
+          <h2 class="font-display text-lg font-bold text-burgundy-900">Pending Profile Approvals</h2>
+        </div>
+        <a href="/admin/approvals" class="text-xs font-bold text-burgundy-800 hover:underline">
+          View All ({kpis.pendingApprovals})
+        </a>
+      </div>
+
+      {pendingApprovalsList.length === 0 ? (
+        <div class="rounded-2xl bg-blush-50 p-8 text-center text-sm text-ink-600">
+          All submitted profiles have been moderated. Great job!
+        </div>
+      ) : (
+        <div class="divide-y divide-blush-100">
+          {pendingApprovalsList.map(({ profile }) => (
+            <div
+              data-approval-row={profile.id}
+              class="flex flex-wrap items-center justify-between gap-3 py-3.5"
+            >
+              <div class="flex items-center gap-3 min-w-[200px]">
+                <img
+                  src={profile.mainPhoto}
+                  alt={profile.basicInfo.fullName}
+                  class="h-11 w-11 rounded-full object-cover border border-blush-200"
+                />
+                <div>
+                  <p class="text-sm font-bold text-ink-900">{profile.basicInfo.fullName}</p>
+                  <p class="text-[11px] text-ink-500">
+                    <span class="uppercase font-semibold text-burgundy-700">{profile.gender}</span>
+                    {' • '}{calculateAge(profile.basicInfo.dateOfBirth)}
+                    {' • '}{profile.basicInfo.district}
+                  </p>
+                </div>
+              </div>
+
+              <div class="text-xs text-ink-500 hidden sm:block">
+                <p class="font-semibold text-ink-700">{formatDate(profile.updatedAt)}</p>
+                <p class="text-[11px]">Submitted {timeAgo(profile.updatedAt)}</p>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  data-quick-moderate="approved"
+                  data-profile-id={profile.id}
+                  class="inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-600 hover:text-white transition-colors cursor-pointer"
+                >
+                  <Icon name="check" class="w-3.5 h-3.5" />
+                  Approve
+                </button>
+                <button
+                  type="button"
+                  data-quick-moderate="rejected"
+                  data-profile-id={profile.id}
+                  class="inline-flex items-center gap-1 rounded-full border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-600 hover:text-white transition-colors cursor-pointer"
+                >
+                  <Icon name="x" class="w-3.5 h-3.5" />
+                  Reject
+                </button>
+                <a
+                  href={`/dashboard/profile/${profile.id}`}
+                  title="Inspect Full Profile"
+                  class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-blush-200 bg-white text-ink-600 hover:text-burgundy-800"
+                >
+                  <Icon name="eye" class="w-4 h-4" />
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <!-- Recent Subscriptions -->
+    <div class="lg:col-span-5 metro-card p-5 sm:p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <Icon name="crown" class="w-5 h-5 text-gold-600" />
+          <h2 class="font-display text-lg font-bold text-burgundy-900">Recent Subscriptions</h2>
+        </div>
+        <a href="/admin/subscriptions" class="text-xs font-bold text-burgundy-800 hover:underline">
+          View All
+        </a>
+      </div>
+
+      <div class="divide-y divide-blush-100">
+        {recentSubscriptions.map(({ subscription, user, plan }) => (
+          <div class="flex items-center justify-between gap-3 py-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <img
+                src={user?.avatar || '/images/male-1.jpg'}
+                alt={user?.name || 'Member'}
+                class="h-10 w-10 rounded-full object-cover border border-blush-200 shrink-0"
+              />
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-ink-900 truncate">{user?.name || subscription.userId}</p>
+                <p class="text-[11px] text-ink-500">{plan?.name} Plan</p>
+              </div>
+            </div>
+            <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+              Active
+            </span>
+            <div class="text-right shrink-0">
+              <p class="text-sm font-extrabold text-burgundy-900">{formatBDT(plan?.price || 0)}</p>
+              <p class="text-[10.5px] text-ink-400">{formatDate(subscription.startDate)}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom Quick Stat Bar (matching Screenshot 3) -->
+  <section class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <a href="/admin/reports" class="metro-blush-card flex items-center justify-between p-4 hover:shadow-md transition-shadow">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white text-burgundy-800">
+          <Icon name="flag" class="w-5 h-5" />
+        </span>
+        <div>
+          <p class="text-xs font-medium text-ink-600">Reported Profiles</p>
+          <p class="text-xl font-extrabold text-burgundy-900">{kpis.pendingReports}</p>
+        </div>
+      </div>
+      <Icon name="arrowRight" class="w-4 h-4 text-burgundy-800" />
+    </a>
+
+    <a href="/admin/users" class="metro-blush-card flex items-center justify-between p-4 hover:shadow-md transition-shadow">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white text-burgundy-800">
+          <Icon name="ban" class="w-5 h-5" />
+        </span>
+        <div>
+          <p class="text-xs font-medium text-ink-600">Blocked Pairs</p>
+          <p class="text-xl font-extrabold text-burgundy-900">{kpis.blockedUsers}</p>
+        </div>
+      </div>
+      <Icon name="arrowRight" class="w-4 h-4 text-burgundy-800" />
+    </a>
+
+    <a href="/admin/payments" class="metro-blush-card flex items-center justify-between p-4 hover:shadow-md transition-shadow">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white text-gold-600">
+          <Icon name="creditCard" class="w-5 h-5" />
+        </span>
+        <div>
+          <p class="text-xs font-medium text-ink-600">Pending Payments</p>
+          <p class="text-xl font-extrabold text-burgundy-900">{kpis.pendingPayments}</p>
+        </div>
+      </div>
+      <Icon name="arrowRight" class="w-4 h-4 text-burgundy-800" />
+    </a>
+
+    <a href="/admin/profiles" class="metro-blush-card flex items-center justify-between p-4 hover:shadow-md transition-shadow">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white text-gold-600">
+          <Icon name="star" class="w-5 h-5" />
+        </span>
+        <div>
+          <p class="text-xs font-medium text-ink-600">Featured Profiles</p>
+          <p class="text-xl font-extrabold text-burgundy-900">{kpis.featuredProfiles}</p>
+        </div>
+      </div>
+      <Icon name="arrowRight" class="w-4 h-4 text-burgundy-800" />
+    </a>
+  </section>
+
+  <script is:inline>
+    document.querySelectorAll('[data-quick-moderate]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const status = btn.dataset.quickModerate;
+        const profileId = btn.dataset.profileId;
+        let rejectionReason = '';
+        if (status === 'rejected') {
+          rejectionReason = prompt('Enter rejection reason for the member:') || 'Profile needs clearer details.';
+        }
+        try {
+          const res = await fetch('/api/admin/approvals', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ profileId, status, rejectionReason }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error);
+          document.querySelector(`[data-approval-row="${profileId}"]`)?.remove();
+          window.showToast?.(`Profile ${status}!`, 'success');
+        } catch (err) {
+          window.showToast?.(err.message, 'error');
+        }
+      });
+    });
+  </script>
+</AdminLayout>

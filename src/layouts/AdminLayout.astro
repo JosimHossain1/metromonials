@@ -1,0 +1,214 @@
+---
+import BaseHead from '../components/common/BaseHead.astro';
+import BrandLogo from '../components/common/BrandLogo.astro';
+import Icon from '../components/common/Icon.astro';
+import ToastContainer from '../components/common/ToastContainer.astro';
+import { ProfileService } from '../services/ProfileService';
+import { SafetyService } from '../services/SafetyService';
+import { isSuperAdmin } from '../lib/permissions';
+
+interface Props {
+  title: string;
+  pageTitle: string;
+  pageSubtitle?: string;
+}
+
+const {
+  title,
+  pageTitle,
+  pageSubtitle = 'Manage users, profiles, subscriptions and platform activities',
+} = Astro.props;
+
+const user = Astro.locals.user!;
+const currentPath = Astro.url.pathname;
+
+const [allProfiles, allReports] = await Promise.all([
+  ProfileService.getAllProfiles(),
+  SafetyService.listReports(),
+]);
+const pendingApprovals = allProfiles.filter((p) => p.approvalStatus === 'pending').length;
+const pendingReports = allReports.filter((r) => r.status === 'pending' || r.status === 'reviewing').length;
+
+const navItems = [
+  { href: '/admin', label: 'Dashboard', icon: 'home' },
+  { href: '/admin/users', label: 'Users', icon: 'users' },
+  { href: '/admin/profiles', label: 'Profile Management', icon: 'user' },
+  { href: '/admin/approvals', label: 'Profile Approvals', icon: 'clipboardCheck', badge: pendingApprovals },
+  { href: '/admin/subscriptions', label: 'Subscriptions', icon: 'crown' },
+  { href: '/admin/payments', label: 'Payments', icon: 'creditCard' },
+  { href: '/admin/reports', label: 'Reports', icon: 'barChart', badge: pendingReports },
+  { href: '/admin/settings', label: 'Content & Settings', icon: 'settings' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead title={`${title} — Metromonial Admin`} />
+  </head>
+  <body class="min-h-screen bg-cream-100 text-ink-900">
+    <div class="flex min-h-screen">
+      <!-- Fixed Burgundy Admin Sidebar (matching Screenshot 3) -->
+      <aside
+        id="admin-sidebar"
+        class="metro-sidebar fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col justify-between px-4 py-6 text-white transition-transform duration-200 lg:static lg:translate-x-0"
+      >
+        <div class="space-y-6">
+          <div class="flex items-center justify-between px-2">
+            <BrandLogo theme="light" badge={isSuperAdmin(user) ? 'Super Admin Panel' : 'Admin Panel'} href="/admin" />
+            <button id="admin-sidebar-close" type="button" class="text-white/75 hover:text-white lg:hidden">
+              <Icon name="x" class="w-5 h-5" />
+            </button>
+          </div>
+
+          <nav class="space-y-1" aria-label="Admin navigation">
+            {navItems.map((item) => {
+              const active =
+                item.href === '/admin'
+                  ? currentPath === '/admin' || currentPath === '/admin/'
+                  : currentPath.startsWith(item.href);
+              return (
+                <a
+                  href={item.href}
+                  class:list={[
+                    'flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all',
+                    active
+                      ? 'bg-white/18 text-white shadow-sm font-semibold'
+                      : 'text-white/80 hover:bg-white/10 hover:text-white',
+                  ]}
+                >
+                  <span class="flex items-center gap-3">
+                    <Icon name={item.icon} class="w-[18px] h-[18px] shrink-0" />
+                    <span>{item.label}</span>
+                  </span>
+                  {item.badge ? (
+                    <span class="inline-flex min-w-6 items-center justify-center rounded-full bg-gold-500 px-2 py-0.5 text-[11px] font-bold text-burgundy-950">
+                      {item.badge}
+                    </span>
+                  ) : (
+                    <Icon name="chevronRight" class="w-3.5 h-3.5 text-white/40" />
+                  )}
+                </a>
+              );
+            })}
+          </nav>
+        </div>
+
+        <!-- Bottom Support & Logout Card -->
+        <div class="space-y-3 pt-6">
+          <a
+            href="/admin/settings"
+            class="flex items-center justify-between rounded-2xl bg-white/10 border border-white/10 px-4 py-3 text-white hover:bg-white/15 transition-colors"
+          >
+            <div class="flex items-center gap-3">
+              <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/15">
+                <Icon name="headphones" class="w-4 h-4 text-gold-400" />
+              </span>
+              <div class="leading-tight">
+                <p class="text-xs font-bold">Need Help?</p>
+                <p class="text-[10.5px] text-white/70">System Config</p>
+              </div>
+            </div>
+            <Icon name="arrowRight" class="w-4 h-4 text-white/70" />
+          </a>
+
+          <div class="flex items-center gap-2">
+            <a
+              href="/"
+              class="flex-1 rounded-xl border border-white/20 py-2 text-center text-xs font-semibold text-white/85 hover:bg-white/10 transition-colors"
+            >
+              View Site
+            </a>
+            <a
+              href="/api/auth/logout"
+              class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/20 py-2 text-xs font-semibold text-white/85 hover:bg-white/10 transition-colors"
+            >
+              <Icon name="logout" class="w-3.5 h-3.5" />
+              <span>Log Out</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Area -->
+      <div class="flex flex-1 flex-col min-w-0">
+        <!-- Top Admin Header -->
+        <header class="sticky top-0 z-30 border-b border-blush-200/80 bg-cream-50/92 backdrop-blur-md px-4 py-4 sm:px-7">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <button
+                id="admin-sidebar-open"
+                type="button"
+                aria-label="Open sidebar"
+                class="inline-flex rounded-xl border border-blush-200 bg-white p-2 text-burgundy-800 lg:hidden"
+              >
+                <Icon name="menu" class="w-5 h-5" />
+              </button>
+              <div>
+                <h1 class="font-display text-2xl font-bold text-burgundy-900 sm:text-[1.7rem] leading-tight">
+                  {pageTitle}
+                </h1>
+                <p class="text-xs text-ink-600">{pageSubtitle}</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <form action="/admin/users" method="GET" class="hidden md:block relative">
+                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400">
+                  <Icon name="search" class="w-4 h-4" />
+                </span>
+                <input
+                  type="search"
+                  name="q"
+                  placeholder="Search users, profiles, transactions..."
+                  class="w-64 lg:w-72 rounded-full border border-blush-200 bg-white py-2 pl-10 pr-4 text-xs text-ink-900 focus:border-burgundy-800 focus:outline-none"
+                />
+              </form>
+
+              <a
+                href="/admin/approvals"
+                class="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-blush-200 bg-white text-ink-700 hover:text-burgundy-800"
+                aria-label="Pending approvals"
+              >
+                <Icon name="bell" class="w-[18px] h-[18px]" />
+                {pendingApprovals > 0 && (
+                  <span class="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-600"></span>
+                )}
+              </a>
+
+              <div class="flex items-center gap-2.5 rounded-full border border-blush-200 bg-white py-1 pl-1.5 pr-3.5">
+                <img
+                  src={user.avatar || '/images/male-3.jpg'}
+                  alt={user.name}
+                  class="h-8 w-8 rounded-full object-cover"
+                />
+                <div class="hidden sm:block leading-tight">
+                  <p class="text-xs font-bold text-ink-900">{user.name.split(' ')[0]}</p>
+                  <p class="text-[10.5px] font-medium text-burgundy-800">
+                    {isSuperAdmin(user) ? 'Super Admin' : 'Admin'}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <main class="flex-1 p-4 sm:p-7">
+          <slot />
+        </main>
+      </div>
+    </div>
+
+    <ToastContainer />
+
+    <script is:inline>
+      const sidebar = document.getElementById('admin-sidebar');
+      document.getElementById('admin-sidebar-open')?.addEventListener('click', () => {
+        sidebar?.classList.remove('-translate-x-full');
+      });
+      document.getElementById('admin-sidebar-close')?.addEventListener('click', () => {
+        sidebar?.classList.add('-translate-x-full');
+      });
+    </script>
+  </body>
+</html>

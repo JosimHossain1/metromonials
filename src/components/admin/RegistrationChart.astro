@@ -1,0 +1,112 @@
+---
+interface Point {
+  month: string;
+  count: number;
+}
+
+interface Props {
+  data: Point[];
+}
+
+const { data } = Astro.props;
+const width = 620;
+const height = 210;
+const padL = 38;
+const padR = 14;
+const padT = 18;
+const padB = 28;
+const maxVal = Math.max(...data.map((d) => d.count), 5000);
+
+const coords = data.map((d, i) => {
+  const x = padL + (i / (data.length - 1)) * (width - padL - padR);
+  const y = padT + (1 - d.count / maxVal) * (height - padT - padB);
+  return { ...d, x: Math.round(x), y: Math.round(y) };
+});
+
+const linePath = coords.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+const areaPath = `${linePath} L ${coords[coords.length - 1].x} ${height - padB} L ${coords[0].x} ${height - padB} Z`;
+const highlight = coords[coords.length - 2] ?? coords[coords.length - 1];
+---
+
+<div class="metro-card p-5 sm:p-6">
+  <div class="flex items-center justify-between gap-3 mb-4">
+    <h2 class="font-display text-lg font-bold text-burgundy-900">
+      Member Registration Overview
+    </h2>
+    <span class="rounded-lg border border-blush-200 bg-cream-50 px-3 py-1 text-xs font-semibold text-ink-700">
+      This Year (2026)
+    </span>
+  </div>
+
+  <div class="relative w-full overflow-x-auto">
+    <svg viewBox={`0 0 ${width} ${height}`} class="w-full min-w-[460px] h-auto">
+      <defs>
+        <linearGradient id="metroAreaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#8A1F3A" stop-opacity="0.32" />
+          <stop offset="100%" stop-color="#8A1F3A" stop-opacity="0.02" />
+        </linearGradient>
+      </defs>
+
+      <!-- Grid Lines -->
+      {[0, 0.25, 0.5, 0.75, 1].map((t) => {
+        const y = Math.round(padT + (1 - t) * (height - padT - padB));
+        const val = Math.round((t * maxVal) / 1000);
+        return (
+          <g>
+            <line x1={padL} y1={y} x2={width - padR} y2={y} stroke="#F0E2DE" stroke-dasharray="3 3" />
+            <text x={padL - 8} y={y + 3} text-anchor="end" font-size="10" fill="#937A81">
+              {val === 0 ? '0' : `${val}K`}
+            </text>
+          </g>
+        );
+      })}
+
+      <!-- Area & Line -->
+      <path d={areaPath} fill="url(#metroAreaGrad)" />
+      <path d={linePath} fill="none" stroke="#8A1F3A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+
+      <!-- Data Points -->
+      {coords.map((pt) => (
+        <g>
+          <circle cx={pt.x} cy={pt.y} r="3.8" fill="#ffffff" stroke="#8A1F3A" stroke-width="2" />
+          <text x={pt.x} y={height - 8} text-anchor="middle" font-size="10" fill="#7A6368">
+            {pt.month}
+          </text>
+        </g>
+      ))}
+
+      <!-- Featured Callout Tooltip (matching Screenshot 3) -->
+      {highlight && (
+        <g>
+          <circle cx={highlight.x} cy={highlight.y} r="5.5" fill="#7A1C34" stroke="#ffffff" stroke-width="2" />
+          <rect
+            x={Math.min(highlight.x - 52, width - 120)}
+            y={Math.max(highlight.y - 44, 4)}
+            width="106"
+            height="34"
+            rx="8"
+            fill="#5F1326"
+          />
+          <text
+            x={Math.min(highlight.x - 52, width - 120) + 10}
+            y={Math.max(highlight.y - 44, 4) + 14}
+            font-size="9.5"
+            fill="#F6D88C"
+            font-weight="600"
+          >
+            {highlight.month} 2026
+          </text>
+          <text
+            x={Math.min(highlight.x - 52, width - 120) + 10}
+            y={Math.max(highlight.y - 44, 4) + 27}
+            font-size="10.5"
+            fill="#ffffff"
+            font-weight="700"
+          >
+            {highlight.count.toLocaleString()} Members
+          </text>
+        </g>
+      )}
+    </svg>
+  </div>
+</div>
