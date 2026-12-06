@@ -1,0 +1,102 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import Icon from '../../components/common/Icon.astro';
+import { InterestService } from '../../services/InterestService';
+
+const user = Astro.locals.user!;
+const items = await InterestService.listShortlistForUser(user.id);
+---
+
+<DashboardLayout
+  title="Shortlisted Profiles"
+  pageTitle="Shortlisted Profiles"
+  pageSubtitle="Keep track of favorite matches with private personal notes visible only to you"
+>
+  {items.length === 0 ? (
+    <div class="metro-card max-w-2xl p-10 text-center space-y-3">
+      <div class="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-full bg-blush-100 text-burgundy-800">
+        <Icon name="bookmark" class="w-6 h-6" />
+      </div>
+      <h2 class="font-display text-2xl font-bold text-ink-900">Your Shortlist Is Empty</h2>
+      <p class="text-sm text-ink-600">Tap the heart icon on any profile card while browsing to save it here.</p>
+      <a href="/dashboard/discover" class="metro-btn-primary inline-block rounded-full px-6 py-2.5 text-xs font-bold">
+        Browse Verified Profiles
+      </a>
+    </div>
+  ) : (
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-2 max-w-6xl">
+      {items.map((item) => {
+        const p = item.profile!;
+        return (
+          <div class="metro-card p-5 space-y-4">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex items-center gap-3.5">
+                <a href={`/dashboard/profile/${p.id}`}>
+                  <img src={p.mainPhoto} alt={p.name} class="h-16 w-16 rounded-2xl object-cover border border-blush-200" />
+                </a>
+                <div>
+                  <a href={`/dashboard/profile/${p.id}`} class="font-bold text-ink-900 hover:text-burgundy-800">
+                    {p.name}, {p.age}
+                  </a>
+                  <p class="text-xs text-ink-600">{p.education} • {p.occupation}</p>
+                  <p class="text-xs text-ink-500">{p.district} • {p.heightLabel}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                data-remove-short={p.id}
+                class="text-xs font-bold text-rose-700 hover:underline cursor-pointer"
+              >
+                Remove
+              </button>
+            </div>
+
+            <form data-note-form={p.id} class="space-y-2">
+              <label class="metro-label !text-[11px]">Private Family Note (Only you can see this)</label>
+              <div class="flex gap-2">
+                <input
+                  name="note"
+                  value={item.note}
+                  placeholder="Add personal notes (e.g. parents liked, family location)..."
+                  class="metro-input !py-2 !text-xs"
+                />
+                <button type="submit" class="metro-btn-outline shrink-0 rounded-xl px-4 text-xs font-bold cursor-pointer">
+                  Save
+                </button>
+              </div>
+            </form>
+          </div>
+        );
+      })}
+    </div>
+  )}
+
+  <script is:inline>
+    document.querySelectorAll('[data-note-form]').forEach((form) => {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pid = form.dataset.noteForm;
+        const note = form.querySelector('input[name="note"]').value;
+        const res = await fetch('/api/shortlist', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ targetProfileId: pid, note }),
+        });
+        const data = await res.json();
+        if (!res.ok) return window.showToast?.(data.error, 'error');
+        window.showToast?.('Private note saved!', 'success');
+      });
+    });
+
+    document.querySelectorAll('[data-remove-short]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const res = await fetch('/api/shortlist', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ targetProfileId: btn.dataset.removeShort }),
+        });
+        if (res.ok) window.location.reload();
+      });
+    });
+  </script>
+</DashboardLayout>

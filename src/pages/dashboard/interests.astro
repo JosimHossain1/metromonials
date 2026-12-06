@@ -1,0 +1,161 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import Icon from '../../components/common/Icon.astro';
+import { InterestService } from '../../services/InterestService';
+import { timeAgo } from '../../lib/helpers';
+
+const user = Astro.locals.user!;
+const tab = Astro.url.searchParams.get('tab') === 'sent' ? 'sent' : 'received';
+const { received, sent } = await InterestService.listInterestsForUser(user.id);
+const activeList = tab === 'sent' ? sent : received;
+---
+
+<DashboardLayout
+  title="Interests"
+  pageTitle={tab === 'sent' ? 'Sent Interests' : 'Received Interests'}
+  pageSubtitle="Respond to incoming interest requests or track proposals you have sent"
+>
+  <div class="max-w-5xl space-y-5">
+    <div class="flex flex-wrap gap-2">
+      <a
+        href="/dashboard/interests?tab=received"
+        class:list={[
+          'rounded-full px-5 py-2 text-xs font-bold transition-colors',
+          tab === 'received' ? 'metro-btn-primary' : 'bg-white border border-blush-200 text-ink-700 hover:bg-blush-50',
+        ]}
+      >
+        Received Interests ({received.length})
+      </a>
+      <a
+        href="/dashboard/interests?tab=sent"
+        class:list={[
+          'rounded-full px-5 py-2 text-xs font-bold transition-colors',
+          tab === 'sent' ? 'metro-btn-primary' : 'bg-white border border-blush-200 text-ink-700 hover:bg-blush-50',
+        ]}
+      >
+        Sent Interests ({sent.length})
+      </a>
+    </div>
+
+    {activeList.length === 0 ? (
+      <div class="metro-card p-10 text-center space-y-3">
+        <p class="font-display text-xl font-bold text-ink-900">
+          No {tab} interests yet
+        </p>
+        <p class="text-sm text-ink-600">
+          Discover compatible profiles and express interest to start a meaningful conversation.
+        </p>
+        <a href="/dashboard/discover" class="metro-btn-primary inline-block rounded-full px-6 py-2.5 text-xs font-bold">
+          Discover Matches
+        </a>
+      </div>
+    ) : (
+      <div class="space-y-4">
+        {activeList.map((item) => (
+          <div class="metro-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <a href={item.otherProfile ? `/dashboard/profile/${item.otherProfile.id}` : '#'}>
+                <img
+                  src={item.otherProfile?.mainPhoto || '/images/female-1.jpg'}
+                  alt={item.otherProfile?.name || 'Member'}
+                  class="h-16 w-16 rounded-2xl object-cover border border-blush-200 shrink-0"
+                />
+              </a>
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <a
+                    href={item.otherProfile ? `/dashboard/profile/${item.otherProfile.id}` : '#'}
+                    class="font-bold text-ink-900 hover:text-burgundy-800"
+                  >
+                    {item.otherProfile?.name || 'Member'}, {item.otherProfile?.age}
+                  </a>
+                  <span
+                    class:list={[
+                      'rounded-full px-2.5 py-0.5 text-[10.5px] font-bold uppercase',
+                      item.status === 'accepted'
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : item.status === 'rejected' || item.status === 'withdrawn'
+                          ? 'bg-rose-100 text-rose-700'
+                          : 'bg-gold-100 text-gold-600',
+                    ]}
+                  >
+                    {item.status}
+                  </span>
+                </div>
+                {item.otherProfile && (
+                  <p class="text-xs text-ink-600">
+                    {item.otherProfile.education} • {item.otherProfile.occupation} • {item.otherProfile.district}
+                  </p>
+                )}
+                {item.message && (
+                  <p class="text-xs italic text-ink-700 bg-blush-50 rounded-xl px-3 py-2 mt-1">
+                    "{item.message}"
+                  </p>
+                )}
+                <p class="text-[11px] text-ink-400">{timeAgo(item.createdAt)}</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              {tab === 'received' && item.status === 'pending' && (
+                <>
+                  <button
+                    type="button"
+                    data-int-action="accept"
+                    data-int-id={item.id}
+                    class="inline-flex items-center gap-1 rounded-full bg-emerald-600 hover:bg-emerald-700 px-4 py-2 text-xs font-bold text-white cursor-pointer"
+                  >
+                    <Icon name="check" class="w-3.5 h-3.5" />
+                    Accept
+                  </button>
+                  <button
+                    type="button"
+                    data-int-action="reject"
+                    data-int-id={item.id}
+                    class="inline-flex items-center gap-1 rounded-full border border-rose-300 bg-rose-50 hover:bg-rose-600 hover:text-white px-4 py-2 text-xs font-bold text-rose-700 cursor-pointer transition-colors"
+                  >
+                    <Icon name="x" class="w-3.5 h-3.5" />
+                    Decline
+                  </button>
+                </>
+              )}
+
+              {tab === 'sent' && item.status === 'pending' && (
+                <button
+                  type="button"
+                  data-int-action="withdraw"
+                  data-int-id={item.id}
+                  class="rounded-full border border-blush-200 bg-white hover:bg-rose-50 px-4 py-2 text-xs font-bold text-ink-700 cursor-pointer"
+                >
+                  Withdraw
+                </button>
+              )}
+
+              {item.status === 'accepted' && (
+                <a href="/dashboard/connections" class="metro-btn-primary rounded-full px-4 py-2 text-xs font-bold">
+                  Open Connection →
+                </a>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+
+  <script is:inline>
+    document.querySelectorAll('[data-int-action]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const res = await fetch('/api/interests/action', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ interestId: btn.dataset.intId, action: btn.dataset.intAction }),
+        });
+        const data = await res.json();
+        if (!res.ok) return window.showToast?.(data.error, 'error');
+        window.showToast?.(data.message, 'success');
+        setTimeout(() => window.location.reload(), 550);
+      });
+    });
+  </script>
+</DashboardLayout>

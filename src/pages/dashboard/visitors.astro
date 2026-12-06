@@ -1,0 +1,50 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import MatchCard from '../../components/profile/MatchCard.astro';
+import Icon from '../../components/common/Icon.astro';
+import { InterestService } from '../../services/InterestService';
+import { timeAgo } from '../../lib/helpers';
+
+const user = Astro.locals.user!;
+const sub = Astro.locals.subscription!;
+const canSeeVisitors = sub.plan.features.includes('profile_visitors');
+const visitors = await InterestService.listVisitorsForUser(user.id);
+---
+
+<DashboardLayout
+  title="Profile Visitors"
+  pageTitle="Who Viewed Your Profile"
+  pageSubtitle="See verified members who recently explored your matrimonial biodata"
+>
+  {!canSeeVisitors ? (
+    <div class="metro-card max-w-xl p-10 text-center space-y-4">
+      <div class="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-full bg-gold-100 text-gold-600">
+        <Icon name="crown" class="w-7 h-7" />
+      </div>
+      <h2 class="font-display text-2xl font-bold text-burgundy-900">
+        {visitors.length} Member{visitors.length === 1 ? '' : 's'} Viewed Your Profile
+      </h2>
+      <p class="text-sm text-ink-600">
+        Upgrade to Premium or Platinum membership to see who visited your profile and connect with interested families directly.
+      </p>
+      <a href="/dashboard/subscription" class="metro-btn-primary inline-block rounded-full px-6 py-2.5 text-xs font-bold">
+        Upgrade to Premium →
+      </a>
+    </div>
+  ) : visitors.length === 0 ? (
+    <div class="metro-card max-w-xl p-10 text-center text-sm text-ink-600">
+      No recent visitors recorded yet. Completing your profile increases profile discovery!
+    </div>
+  ) : (
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {visitors.map((v) => (
+        <div class="space-y-1.5">
+          <MatchCard profile={v.visitorProfile} />
+          <p class="text-center text-[11px] font-medium text-ink-400">
+            Visited {timeAgo(v.viewedAt)}
+          </p>
+        </div>
+      ))}
+    </div>
+  )}
+</DashboardLayout>

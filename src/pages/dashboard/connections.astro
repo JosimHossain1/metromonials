@@ -1,0 +1,138 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import Icon from '../../components/common/Icon.astro';
+import { InterestService } from '../../services/InterestService';
+import { formatDate, timeAgo } from '../../lib/helpers';
+
+const user = Astro.locals.user!;
+const connections = await InterestService.listConnectionsForUser(user.id);
+---
+
+<DashboardLayout
+  title="My Connections"
+  pageTitle="My Mutual Connections"
+  pageSubtitle="Communicate respectfully with mutually accepted matches and coordinate family introductions"
+>
+  {connections.length === 0 ? (
+    <div class="metro-card max-w-2xl p-10 text-center space-y-3">
+      <div class="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-full bg-blush-100 text-burgundy-800">
+        <Icon name="users" class="w-6 h-6" />
+      </div>
+      <h2 class="font-display text-2xl font-bold text-ink-900">No Mutual Connections Yet</h2>
+      <p class="text-sm text-ink-600">
+        When an interest request is accepted by either side, a mutual connection unlocks here automatically.
+      </p>
+      <a href="/dashboard/interests" class="metro-btn-primary inline-block rounded-full px-6 py-2.5 text-xs font-bold">
+        Review Pending Interests
+      </a>
+    </div>
+  ) : (
+    <div class="space-y-6 max-w-5xl">
+      {connections.map((conn) => (
+        <div class="metro-card overflow-hidden">
+          <div class="bg-blush-50/80 border-b border-blush-200 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <img
+                src={conn.otherProfile?.mainPhoto || '/images/female-2.jpg'}
+                alt={conn.otherProfile?.name || 'Connection'}
+                class="h-12 w-12 rounded-full object-cover border-2 border-white shadow-sm"
+              />
+              <div>
+                <p class="font-bold text-ink-900">
+                  {conn.otherProfile?.name}, {conn.otherProfile?.age}
+                </p>
+                <p class="text-xs text-ink-600">
+                  {conn.otherProfile?.education} • {conn.otherProfile?.district} • Connected {formatDate(conn.createdAt)}
+                </p>
+              </div>
+            </div>
+
+            {conn.otherProfile && (
+              <a
+                href={`/dashboard/profile/${conn.otherProfile.id}`}
+                class="metro-btn-outline rounded-full px-4 py-1.5 text-xs font-bold"
+              >
+                View Profile & Contact
+              </a>
+            )}
+          </div>
+
+          <!-- Controlled Connection Message Thread -->
+          <div class="p-6 space-y-3 max-h-72 overflow-y-auto bg-cream-50/50" data-msg-list={conn.id}>
+            {conn.messages.length === 0 ? (
+              <p class="text-xs text-ink-400 text-center py-4">
+                Start a polite conversation or share guardian availability below.
+              </p>
+            ) : (
+              conn.messages.map((m) => {
+                const mine = m.senderId === user.id;
+                return (
+                  <div class:list={['flex', mine ? 'justify-end' : 'justify-start']}>
+                    <div
+                      class:list={[
+                        'max-w-md rounded-2xl px-4 py-2.5 text-sm shadow-xs',
+                        mine
+                          ? 'bg-burgundy-800 text-white rounded-br-sm'
+                          : 'bg-white border border-blush-200 text-ink-900 rounded-bl-sm',
+                      ]}
+                    >
+                      <p>{m.body}</p>
+                      <p class:list={['mt-1 text-[10px]', mine ? 'text-white/70' : 'text-ink-400']}>
+                        {timeAgo(m.createdAt)}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          <form data-msg-form={conn.id} class="border-t border-blush-100 bg-white p-4 flex items-center gap-2.5">
+            <input
+              name="body"
+              required
+              placeholder="Write a respectful message..."
+              class="metro-input !py-2.5"
+            />
+            <button
+              type="submit"
+              class="metro-btn-primary shrink-0 inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-bold cursor-pointer"
+            >
+              <Icon name="send" class="w-3.5 h-3.5" />
+              Send
+            </button>
+          </form>
+        </div>
+      ))}
+    </div>
+  )}
+
+  <script is:inline>
+    document.querySelectorAll('[data-msg-form]').forEach((form) => {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const cid = form.dataset.msgForm;
+        const input = form.querySelector('input[name="body"]');
+        const body = input.value.trim();
+        if (!body) return;
+
+        const res = await fetch('/api/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ connectionId: cid, body }),
+        });
+        const data = await res.json();
+        if (!res.ok) return window.showToast?.(data.error, 'error');
+
+        input.value = '';
+        const list = document.querySelector(`[data-msg-list="${cid}"]`);
+        const wrap = document.createElement('div');
+        wrap.className = 'flex justify-end';
+        wrap.innerHTML = `<div class="max-w-md rounded-2xl rounded-br-sm bg-burgundy-800 px-4 py-2.5 text-sm text-white"><p></p><p class="mt-1 text-[10px] text-white/70">Just now</p></div>`;
+        wrap.querySelector('p').textContent = body;
+        list?.appendChild(wrap);
+        if (list) list.scrollTop = list.scrollHeight;
+      });
+    });
+  </script>
+</DashboardLayout>
