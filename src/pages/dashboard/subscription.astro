@@ -1,0 +1,219 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import PlanCard from '../../components/subscription/PlanCard.astro';
+import Icon from '../../components/common/Icon.astro';
+import { SubscriptionService } from '../../services/SubscriptionService';
+import { formatDate } from '../../lib/helpers';
+
+const sub = Astro.locals.subscription!;
+const plans = await SubscriptionService.listPlans(true);
+
+const usageMeters = [
+  {
+    label: 'Unique Profile Views',
+    used: sub.usage.profileViews,
+    limit: sub.plan.limits.profileViews,
+    remaining: sub.remaining.profileViews,
+  },
+  {
+    label: 'Monthly Interests',
+    used: sub.usage.interests,
+    limit: sub.plan.limits.interests,
+    remaining: sub.remaining.interests,
+  },
+  {
+    label: 'Verified Contact Unlocks',
+    used: sub.usage.contactUnlocks,
+    limit: sub.plan.limits.contactUnlocks,
+    remaining: sub.remaining.contactUnlocks,
+  },
+];
+---
+
+<DashboardLayout
+  title="My Subscription"
+  pageTitle="Subscription & Membership"
+  pageSubtitle="Track your monthly quota usage or upgrade your plan with simulated bKash / Nagad / SSLCommerz checkout"
+>
+  <div class="space-y-7 max-w-6xl">
+    <!-- Active Subscription Summary + Usage Bars -->
+    <section class="metro-card p-6 bg-gradient-to-br from-white via-cream-50 to-blush-50">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-blush-200 pb-5">
+        <div>
+          <div class="flex items-center gap-2">
+            <Icon name="crown" class="w-5 h-5 text-gold-600" />
+            <span class="text-xs font-bold uppercase tracking-wider text-burgundy-800">Active Membership</span>
+          </div>
+          <h2 class="mt-1 font-display text-3xl font-bold text-burgundy-900">
+            {sub.plan.name} Plan
+          </h2>
+          <p class="mt-1 text-xs text-ink-600">
+            Valid from <strong>{formatDate(sub.startDate)}</strong> until <strong>{formatDate(sub.endDate)}</strong>
+          </p>
+        </div>
+
+        <a href="/dashboard/payments" class="metro-btn-outline rounded-full px-5 py-2 text-xs font-bold">
+          View Payment History →
+        </a>
+      </div>
+
+      <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+        {usageMeters.map((m) => {
+          const pct = m.limit > 0 ? Math.min(100, Math.round((m.used / m.limit) * 100)) : 0;
+          return (
+            <div class="rounded-2xl border border-blush-200 bg-white p-4">
+              <div class="flex items-center justify-between text-xs font-bold text-ink-800">
+                <span>{m.label}</span>
+                <span class="text-burgundy-800">{m.used} / {m.limit}</span>
+              </div>
+              <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-blush-100">
+                <div class="h-full rounded-full bg-burgundy-800" style={`width: ${pct}%`}></div>
+              </div>
+              <p class="mt-1.5 text-[11px] text-ink-500">
+                {m.remaining} remaining in current cycle
+              </p>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- All Available Plans -->
+    <section>
+      <h2 class="font-display text-2xl font-bold text-burgundy-900 mb-4">Upgrade or Switch Plan</h2>
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {plans.map((plan) => (
+          <PlanCard plan={plan} currentPlanId={sub.planId} interactiveCheckout={true} />
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <!-- Simulated Payment Checkout Modal (bKash / Nagad / SSLCommerz / Demo) -->
+  <div id="checkout-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4">
+    <div class="metro-card w-full max-w-md p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-blush-100 pb-3">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-gold-600">Demo Payment Gateway</p>
+          <h3 id="checkout-plan-title" class="font-display text-xl font-bold text-burgundy-900">Upgrade Plan</h3>
+        </div>
+        <button type="button" id="close-checkout-btn" class="text-ink-500 hover:text-ink-900 cursor-pointer">
+          <Icon name="x" class="w-5 h-5" />
+        </button>
+      </div>
+
+      <!-- Step 1: Select method -->
+      <form id="checkout-initiate-form" class="space-y-4">
+        <input type="hidden" id="checkout-plan-id" name="planId" />
+        <div class="rounded-xl bg-blush-50 p-3.5 flex items-center justify-between text-sm">
+          <span class="font-medium text-ink-700">Payable Amount (30 Days)</span>
+          <span id="checkout-plan-price" class="text-lg font-extrabold text-burgundy-900">৳999</span>
+        </div>
+
+        <div>
+          <label class="metro-label">Select Payment Method (Simulation)</label>
+          <div class="grid grid-cols-2 gap-2.5 text-xs font-bold">
+            {[
+              { value: 'bkash', label: 'bKash (Demo)' },
+              { value: 'nagad', label: 'Nagad (Demo)' },
+              { value: 'sslcommerz', label: 'SSLCommerz' },
+              { value: 'demo', label: 'Instant Test Pay' },
+            ].map((m, idx) => (
+              <label class="cursor-pointer">
+                <input type="radio" name="method" value={m.value} checked={idx === 0} class="peer sr-only" />
+                <span class="block rounded-xl border border-blush-200 bg-white px-3 py-2.5 text-center text-ink-700 peer-checked:border-burgundy-800 peer-checked:bg-blush-100 peer-checked:text-burgundy-900">
+                  {m.label}
+                </span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <label class="metro-label">Mobile Wallet / Reference Number (Optional)</label>
+          <input name="phoneReference" placeholder="017XXXXXXXX" class="metro-input" />
+        </div>
+
+        <button type="submit" class="metro-btn-primary w-full rounded-full py-3 text-xs font-bold cursor-pointer">
+          Create Pending Payment →
+        </button>
+      </form>
+
+      <!-- Step 2: Confirm Test Payment -->
+      <div id="checkout-confirm-box" class="hidden space-y-4">
+        <div class="rounded-2xl border border-gold-400/50 bg-gold-100/60 p-4 text-xs text-ink-800 space-y-1">
+          <p class="font-bold text-burgundy-900">Pending Transaction Created</p>
+          <p>Transaction ID: <strong id="pending-txn-id"></strong></p>
+          <p>Status: <strong class="uppercase text-gold-600">Pending</strong></p>
+          <p class="text-[11px] text-ink-600 pt-1">
+            Development simulation mode: click below to simulate verified server-side gateway confirmation.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          id="confirm-demo-payment-btn"
+          class="w-full rounded-full bg-emerald-600 hover:bg-emerald-700 py-3 text-xs font-bold text-white shadow-md cursor-pointer"
+        >
+          Confirm Test Payment & Activate Plan ✓
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script is:inline>
+    const modal = document.getElementById('checkout-modal');
+    const initForm = document.getElementById('checkout-initiate-form');
+    const confirmBox = document.getElementById('checkout-confirm-box');
+    let pendingPaymentId = null;
+
+    document.querySelectorAll('[data-open-checkout]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById('checkout-plan-id').value = btn.dataset.openCheckout;
+        document.getElementById('checkout-plan-title').textContent = `${btn.dataset.planName} Plan Checkout`;
+        document.getElementById('checkout-plan-price').textContent = `৳${Number(btn.dataset.planPrice).toLocaleString('en-IN')}`;
+        initForm.classList.remove('hidden');
+        confirmBox.classList.add('hidden');
+        modal.classList.remove('hidden');
+      });
+    });
+
+    document.getElementById('close-checkout-btn')?.addEventListener('click', () => {
+      modal.classList.add('hidden');
+    });
+
+    initForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(initForm);
+      const res = await fetch('/api/payments/initiate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          planId: fd.get('planId'),
+          method: fd.get('method'),
+          phoneReference: fd.get('phoneReference') || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) return window.showToast?.(data.error, 'error');
+
+      pendingPaymentId = data.payment.id;
+      document.getElementById('pending-txn-id').textContent = data.payment.transactionId;
+      initForm.classList.add('hidden');
+      confirmBox.classList.remove('hidden');
+    });
+
+    document.getElementById('confirm-demo-payment-btn')?.addEventListener('click', async () => {
+      if (!pendingPaymentId) return;
+      const res = await fetch('/api/payments/confirm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paymentId: pendingPaymentId }),
+      });
+      const data = await res.json();
+      if (!res.ok) return window.showToast?.(data.error, 'error');
+      window.showToast?.(data.message, 'success');
+      setTimeout(() => window.location.reload(), 700);
+    });
+  </script>
+</DashboardLayout>

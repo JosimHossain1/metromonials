@@ -1,0 +1,64 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import { SubscriptionService } from '../../services/SubscriptionService';
+import { formatBDT, formatDate } from '../../lib/helpers';
+
+const user = Astro.locals.user!;
+const payments = await SubscriptionService.listPaymentsForUser(user.id);
+---
+
+<DashboardLayout
+  title="Payment History"
+  pageTitle="Payment History"
+  pageSubtitle="Review your subscription invoices and transaction confirmations"
+>
+  <div class="max-w-5xl metro-card overflow-x-auto">
+    {payments.length === 0 ? (
+      <div class="p-10 text-center space-y-3">
+        <p class="font-display text-xl font-bold text-ink-900">No Payment Records Yet</p>
+        <p class="text-sm text-ink-600">You are currently on the Free plan. Upgrade anytime to unlock full discovery.</p>
+        <a href="/dashboard/subscription" class="metro-btn-primary inline-block rounded-full px-6 py-2.5 text-xs font-bold">
+          Explore Membership Plans
+        </a>
+      </div>
+    ) : (
+      <table class="w-full text-left text-xs">
+        <thead class="bg-blush-50 border-b border-blush-200 uppercase text-burgundy-900">
+          <tr>
+            <th class="px-5 py-3.5 font-bold">Transaction ID</th>
+            <th class="px-4 py-3.5 font-bold">Plan</th>
+            <th class="px-4 py-3.5 font-bold">Method</th>
+            <th class="px-4 py-3.5 font-bold">Amount</th>
+            <th class="px-4 py-3.5 font-bold">Date</th>
+            <th class="px-4 py-3.5 font-bold">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-blush-100 text-ink-700">
+          {payments.map((p) => (
+            <tr>
+              <td class="px-5 py-3.5 font-bold text-ink-900">{p.transactionId}</td>
+              <td class="px-4 py-3.5 font-semibold">{p.planName} Plan</td>
+              <td class="px-4 py-3.5 uppercase font-bold text-burgundy-800">{p.method}</td>
+              <td class="px-4 py-3.5 font-extrabold text-ink-900">{formatBDT(p.amount)}</td>
+              <td class="px-4 py-3.5 text-ink-500">{formatDate(p.createdAt)}</td>
+              <td class="px-4 py-3.5">
+                <span
+                  class:list={[
+                    'rounded-full px-2.5 py-0.5 text-[10.5px] font-bold uppercase',
+                    p.status === 'success'
+                      ? 'bg-emerald-100 text-emerald-700'
+                      : p.status === 'pending'
+                        ? 'bg-gold-100 text-gold-600'
+                        : 'bg-rose-100 text-rose-700',
+                  ]}
+                >
+                  {p.status}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+  </div>
+</DashboardLayout>

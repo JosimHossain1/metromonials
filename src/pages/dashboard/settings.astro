@@ -1,0 +1,176 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import { SafetyService } from '../../services/SafetyService';
+import { AuthService } from '../../services/AuthService';
+
+const user = Astro.locals.user!;
+const [blockedList, allUsers] = await Promise.all([
+  SafetyService.listBlockedByUser(user.id),
+  AuthService.listAllUsers(),
+]);
+const userMap = new Map(allUsers.map((u) => [u.id, u]));
+---
+
+<DashboardLayout
+  title="Privacy & Account Settings"
+  pageTitle="Privacy & Account Settings"
+  pageSubtitle="Control your profile visibility, photo privacy, contact sharing rules, and security"
+>
+  <div class="max-w-4xl space-y-6">
+    <!-- Privacy Controls -->
+    <form id="privacy-form" class="metro-card p-6 sm:p-7 space-y-4">
+      <h2 class="font-display text-xl font-bold text-burgundy-900 border-b border-blush-100 pb-3">
+        Matrimonial Privacy Controls
+      </h2>
+
+      {[
+        {
+          name: 'hideProfile',
+          checked: user.privacy.hideProfile,
+          title: 'Temporarily Hide My Profile',
+          desc: 'Your profile will not be viewable by other members until you turn this off.',
+        },
+        {
+          name: 'hidePhotos',
+          checked: user.privacy.hidePhotos,
+          title: 'Blur / Hide My Profile Photos',
+          desc: 'Keep your profile portrait blurred in discovery cards and public previews.',
+        },
+        {
+          name: 'disableDiscovery',
+          checked: user.privacy.disableDiscovery,
+          title: 'Disable Discovery Listing',
+          desc: 'Stop appearing in member search and recommendation feeds.',
+        },
+        {
+          name: 'allowContactUnlock',
+          checked: user.privacy.allowContactUnlock,
+          title: 'Allow Eligible Members to Unlock Contact Info',
+          desc: 'Let Premium/Platinum members unlock your phone & email using their quota.',
+        },
+        {
+          name: 'requireMutualForContact',
+          checked: user.privacy.requireMutualForContact,
+          title: 'Require Mutual Connection Before Contact Unlock',
+          desc: 'Only allow members you have mutually connected with to unlock your contact info.',
+        },
+      ].map((opt) => (
+        <label class="flex items-start justify-between gap-4 rounded-2xl border border-blush-100 bg-cream-50/70 p-4 cursor-pointer">
+          <div>
+            <p class="text-sm font-bold text-ink-900">{opt.title}</p>
+            <p class="text-xs text-ink-600 mt-0.5">{opt.desc}</p>
+          </div>
+          <input
+            type="checkbox"
+            name={opt.name}
+            checked={opt.checked}
+            class="mt-1 h-5 w-5 shrink-0 accent-burgundy-800"
+          />
+        </label>
+      ))}
+
+      <div class="pt-2">
+        <button type="submit" class="metro-btn-primary rounded-full px-6 py-2.5 text-xs font-bold cursor-pointer">
+          Save Privacy Settings
+        </button>
+      </div>
+    </form>
+
+    <!-- Change Password -->
+    <form id="password-form" class="metro-card p-6 sm:p-7 space-y-4">
+      <h2 class="font-display text-xl font-bold text-burgundy-900 border-b border-blush-100 pb-3">
+        Security & Password
+      </h2>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label class="metro-label">Current Password</label>
+          <input type="password" name="currentPassword" required class="metro-input" />
+        </div>
+        <div>
+          <label class="metro-label">New Password (min 6 characters)</label>
+          <input type="password" name="newPassword" required minlength="6" class="metro-input" />
+        </div>
+      </div>
+      <button type="submit" class="metro-btn-outline rounded-full px-6 py-2.5 text-xs font-bold cursor-pointer">
+        Update Password
+      </button>
+    </form>
+
+    <!-- Blocked Members -->
+    <section class="metro-card p-6 sm:p-7 space-y-4">
+      <h2 class="font-display text-xl font-bold text-burgundy-900 border-b border-blush-100 pb-3">
+        Blocked Members ({blockedList.length})
+      </h2>
+      {blockedList.length === 0 ? (
+        <p class="text-xs text-ink-600">You have not blocked any members.</p>
+      ) : (
+        <div class="divide-y divide-blush-100">
+          {blockedList.map((b) => {
+            const target = userMap.get(b.blockedUserId);
+            return (
+              <div class="flex items-center justify-between py-3 text-sm">
+                <span class="font-semibold text-ink-900">{target?.name || b.blockedUserId}</span>
+                <button
+                  type="button"
+                  data-unblock-uid={b.blockedUserId}
+                  class="text-xs font-bold text-burgundy-800 hover:underline cursor-pointer"
+                >
+                  Unblock
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  </div>
+
+  <script is:inline>
+    document.getElementById('privacy-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await fetch('/api/safety/privacy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          hideProfile: fd.get('hideProfile') === 'on',
+          hidePhotos: fd.get('hidePhotos') === 'on',
+          disableDiscovery: fd.get('disableDiscovery') === 'on',
+          allowContactUnlock: fd.get('allowContactUnlock') === 'on',
+          requireMutualForContact: fd.get('requireMutualForContact') === 'on',
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) return window.showToast?.(data.error, 'error');
+      window.showToast?.(data.message, 'success');
+    });
+
+    document.getElementById('password-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await fetch('/api/auth/password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentPassword: fd.get('currentPassword'),
+          newPassword: fd.get('newPassword'),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) return window.showToast?.(data.error, 'error');
+      e.target.reset();
+      window.showToast?.(data.message, 'success');
+    });
+
+    document.querySelectorAll('[data-unblock-uid]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const res = await fetch('/api/safety/block', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ targetUserId: btn.dataset.unblockUid, action: 'unblock' }),
+        });
+        if (res.ok) window.location.reload();
+      });
+    });
+  </script>
+</DashboardLayout>
