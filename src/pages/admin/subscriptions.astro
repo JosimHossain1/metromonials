@@ -1,0 +1,211 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import Icon from '../../components/common/Icon.astro';
+import { SubscriptionService } from '../../services/SubscriptionService';
+import { AuthService } from '../../services/AuthService';
+import { formatBDT, formatDate } from '../../lib/helpers';
+
+const [plans, subs, users] = await Promise.all([
+  SubscriptionService.listPlans(false),
+  SubscriptionService.listAllSubscriptions(),
+  AuthService.listAllUsers(),
+]);
+const userMap = new Map(users.map((u) => [u.id, u]));
+const planMap = new Map(plans.map((p) => [p.id, p]));
+const regularUsers = users.filter((u) => u.role === 'user');
+---
+
+<AdminLayout
+  title="Subscription Management"
+  pageTitle="Subscription Plans & Memberships"
+  pageSubtitle="Configure plan pricing, viewing/interest/contact limits, and manually activate member subscriptions"
+>
+  <!-- Configurable Plans Editor -->
+  <section class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4 mb-8">
+    {plans.map((plan) => (
+      <form data-plan-form={plan.id} class="metro-card p-5 space-y-3">
+        <input type="hidden" name="id" value={plan.id} />
+        <div class="flex items-center justify-between">
+          <h3 class="font-display text-lg font-bold text-burgundy-900">{plan.name}</h3>
+          <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-ink-600 cursor-pointer">
+            <input type="checkbox" name="isActive" checked={plan.isActive} class="accent-burgundy-800" />
+            Active
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="metro-label !text-[11px]">Price (BDT)</label>
+            <input type="number" name="price" value={plan.price} min="0" class="metro-input !py-1.5 !text-xs" />
+          </div>
+          <div>
+            <label class="metro-label !text-[11px]">Duration (Days)</label>
+            <input type="number" name="durationDays" value={plan.durationDays} min="1" class="metro-input !py-1.5 !text-xs" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="metro-label !text-[10.5px]">Views</label>
+            <input type="number" name="profileViews" value={plan.limits.profileViews} class="metro-input !py-1.5 !text-xs" />
+          </div>
+          <div>
+            <label class="metro-label !text-[10.5px]">Interests</label>
+            <input type="number" name="interests" value={plan.limits.interests} class="metro-input !py-1.5 !text-xs" />
+          </div>
+          <div>
+            <label class="metro-label !text-[10.5px]">Contacts</label>
+            <input type="number" name="contactUnlocks" value={plan.limits.contactUnlocks} class="metro-input !py-1.5 !text-xs" />
+          </div>
+        </div>
+
+        <input type="hidden" name="name" value={plan.name} />
+        <input type="hidden" name="tagline" value={plan.tagline} />
+        <input type="hidden" name="features" value={JSON.stringify(plan.features)} />
+        <input type="hidden" name="highlights" value={JSON.stringify(plan.highlights)} />
+        <label class="inline-flex items-center gap-1.5 text-[11px] text-ink-600 cursor-pointer">
+          <input type="checkbox" name="isPopular" checked={plan.isPopular} class="accent-gold-600" />
+          Highlight as "Most Popular"
+        </label>
+
+        <button type="submit" class="metro-btn-primary w-full rounded-full py-2 text-xs font-bold cursor-pointer">
+          Save Plan Rules
+        </button>
+      </form>
+    ))}
+  </section>
+
+  <!-- Manual Activation / Extension -->
+  <section class="metro-card p-6 mb-8">
+    <div class="flex items-center gap-2 mb-4">
+      <Icon name="crown" class="w-5 h-5 text-gold-600" />
+      <h2 class="font-display text-lg font-bold text-burgundy-900">Manually Activate or Extend Member Plan</h2>
+    </div>
+    <form id="manual-grant-form" class="grid grid-cols-1 gap-4 sm:grid-cols-4 items-end">
+      <div>
+        <label class="metro-label">Select Member</label>
+        <select name="userId" required class="metro-input">
+          {regularUsers.map((u) => (
+            <option value={u.id}>{u.name} ({u.email})</option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label class="metro-label">Subscription Plan</label>
+        <select name="planId" required class="metro-input">
+          {plans.filter((p) => p.isActive).map((p) => (
+            <option value={p.id}>{p.name} ({formatBDT(p.price)})</option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label class="metro-label">Validity (Days)</label>
+        <input type="number" name="durationDays" value="30" min="1" max="365" class="metro-input" />
+      </div>
+      <button type="submit" class="metro-btn-primary rounded-xl py-2.5 text-xs font-bold cursor-pointer">
+        Activate / Extend Plan
+      </button>
+    </form>
+  </section>
+
+  <!-- Active & Expired Subscriptions Table -->
+  <section class="metro-card overflow-x-auto">
+    <div class="border-b border-blush-100 px-6 py-4">
+      <h2 class="font-display text-lg font-bold text-burgundy-900">Subscription Records ({subs.length})</h2>
+    </div>
+    <table class="w-full text-left text-xs">
+      <thead class="bg-blush-50 border-b border-blush-200 uppercase text-burgundy-900">
+        <tr>
+          <th class="px-5 py-3 font-bold">Member</th>
+          <th class="px-4 py-3 font-bold">Plan</th>
+          <th class="px-4 py-3 font-bold">Usage (Views / Int / Contact)</th>
+          <th class="px-4 py-3 font-bold">Validity</th>
+          <th class="px-4 py-3 font-bold">Status</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-blush-100 text-ink-700">
+        {subs.map((s) => {
+          const u = userMap.get(s.userId);
+          const p = planMap.get(s.planId);
+          return (
+            <tr>
+              <td class="px-5 py-3 font-bold text-ink-900">{u?.name || s.userId}</td>
+              <td class="px-4 py-3 font-semibold text-burgundy-800">{p?.name || s.planId}</td>
+              <td class="px-4 py-3">
+                {s.usage.profileViews}/{p?.limits.profileViews ?? 0} views •{' '}
+                {s.usage.interests}/{p?.limits.interests ?? 0} int •{' '}
+                {s.usage.contactUnlocks}/{p?.limits.contactUnlocks ?? 0} unlocks
+              </td>
+              <td class="px-4 py-3 text-ink-500">
+                {formatDate(s.startDate)} → {formatDate(s.endDate)}
+              </td>
+              <td class="px-4 py-3">
+                <span
+                  class:list={[
+                    'rounded-full px-2.5 py-0.5 text-[10.5px] font-bold uppercase',
+                    s.status === 'active'
+                      ? 'bg-emerald-100 text-emerald-700'
+                      : 'bg-gray-100 text-ink-500',
+                  ]}
+                >
+                  {s.status}
+                </span>
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </section>
+
+  <script is:inline>
+    document.querySelectorAll('[data-plan-form]').forEach((form) => {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const payload = {
+          id: fd.get('id'),
+          name: fd.get('name'),
+          tagline: fd.get('tagline'),
+          price: Number(fd.get('price')),
+          durationDays: Number(fd.get('durationDays')),
+          limits: {
+            profileViews: Number(fd.get('profileViews')),
+            interests: Number(fd.get('interests')),
+            contactUnlocks: Number(fd.get('contactUnlocks')),
+          },
+          features: JSON.parse(fd.get('features') || '[]'),
+          highlights: JSON.parse(fd.get('highlights') || '[]'),
+          isPopular: fd.get('isPopular') === 'on',
+          isActive: fd.get('isActive') === 'on',
+        };
+        const res = await fetch('/api/admin/plans', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) return window.showToast?.(data.error, 'error');
+        window.showToast?.(data.message, 'success');
+      });
+    });
+
+    document.getElementById('manual-grant-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await fetch('/api/admin/subscriptions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: fd.get('userId'),
+          planId: fd.get('planId'),
+          durationDays: Number(fd.get('durationDays')),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) return window.showToast?.(data.error, 'error');
+      window.showToast?.(data.message, 'success');
+      setTimeout(() => window.location.reload(), 600);
+    });
+  </script>
+</AdminLayout>

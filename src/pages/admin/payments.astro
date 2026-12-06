@@ -1,0 +1,112 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { SubscriptionService } from '../../services/SubscriptionService';
+import { AuthService } from '../../services/AuthService';
+import { formatBDT, formatDate } from '../../lib/helpers';
+
+const [payments, users] = await Promise.all([
+  SubscriptionService.listAllPayments(),
+  AuthService.listAllUsers(),
+]);
+const userMap = new Map(users.map((u) => [u.id, u]));
+
+const totalSuccess = payments.filter((p) => p.status === 'success').reduce((s, p) => s + p.amount, 0);
+const pendingCount = payments.filter((p) => p.status === 'pending').length;
+---
+
+<AdminLayout
+  title="Payments & Transactions"
+  pageTitle="Payment Management"
+  pageSubtitle="Review simulated bKash, Nagad, SSLCommerz and demo transactions"
+>
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 mb-6">
+    <div class="metro-card p-5">
+      <p class="text-xs font-semibold text-ink-500">Confirmed Revenue</p>
+      <p class="mt-1 text-2xl font-extrabold text-burgundy-900">{formatBDT(totalSuccess)}</p>
+    </div>
+    <div class="metro-card p-5">
+      <p class="text-xs font-semibold text-ink-500">Total Transactions</p>
+      <p class="mt-1 text-2xl font-extrabold text-ink-900">{payments.length}</p>
+    </div>
+    <div class="metro-card p-5">
+      <p class="text-xs font-semibold text-ink-500">Pending Verification</p>
+      <p class="mt-1 text-2xl font-extrabold text-gold-600">{pendingCount}</p>
+    </div>
+  </div>
+
+  <div class="metro-card overflow-x-auto">
+    <table class="w-full text-left text-xs">
+      <thead class="bg-blush-50 border-b border-blush-200 uppercase text-burgundy-900">
+        <tr>
+          <th class="px-5 py-3.5 font-bold">Transaction</th>
+          <th class="px-4 py-3.5 font-bold">Member</th>
+          <th class="px-4 py-3.5 font-bold">Plan</th>
+          <th class="px-4 py-3.5 font-bold">Method</th>
+          <th class="px-4 py-3.5 font-bold">Amount</th>
+          <th class="px-4 py-3.5 font-bold">Status</th>
+          <th class="px-4 py-3.5 font-bold text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-blush-100 text-ink-700">
+        {payments.map((p) => {
+          const u = userMap.get(p.userId);
+          return (
+            <tr>
+              <td class="px-5 py-3.5">
+                <p class="font-bold text-ink-900">{p.transactionId}</p>
+                <p class="text-[11px] text-ink-400">{formatDate(p.createdAt)}</p>
+              </td>
+              <td class="px-4 py-3.5 font-semibold text-ink-900">{u?.name || p.userId}</td>
+              <td class="px-4 py-3.5">{p.planName} Plan</td>
+              <td class="px-4 py-3.5 uppercase font-bold text-burgundy-800">{p.method}</td>
+              <td class="px-4 py-3.5 font-extrabold text-ink-900">{formatBDT(p.amount)}</td>
+              <td class="px-4 py-3.5">
+                <span
+                  class:list={[
+                    'rounded-full px-2.5 py-0.5 text-[10.5px] font-bold uppercase',
+                    p.status === 'success'
+                      ? 'bg-emerald-100 text-emerald-700'
+                      : p.status === 'pending'
+                        ? 'bg-gold-100 text-gold-600'
+                        : 'bg-rose-100 text-rose-700',
+                  ]}
+                >
+                  {p.status}
+                </span>
+              </td>
+              <td class="px-4 py-3.5 text-right">
+                {p.status === 'pending' ? (
+                  <button
+                    type="button"
+                    data-confirm-pay={p.id}
+                    class="rounded-full bg-emerald-600 hover:bg-emerald-700 px-3 py-1 text-[11px] font-bold text-white cursor-pointer"
+                  >
+                    Approve & Activate
+                  </button>
+                ) : (
+                  <span class="text-ink-400">Verified</span>
+                )}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+
+  <script is:inline>
+    document.querySelectorAll('[data-confirm-pay]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const res = await fetch('/api/admin/payments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ paymentId: btn.dataset.confirmPay }),
+        });
+        const data = await res.json();
+        if (!res.ok) return window.showToast?.(data.error, 'error');
+        window.showToast?.(data.message, 'success');
+        setTimeout(() => window.location.reload(), 550);
+      });
+    });
+  </script>
+</AdminLayout>
