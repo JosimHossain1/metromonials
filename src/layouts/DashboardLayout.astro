@@ -1,0 +1,286 @@
+---
+import BaseHead from '../components/common/BaseHead.astro';
+import BrandLogo from '../components/common/BrandLogo.astro';
+import Icon from '../components/common/Icon.astro';
+import ToastContainer from '../components/common/ToastContainer.astro';
+import { InterestService } from '../services/InterestService';
+import { isAdmin } from '../lib/permissions';
+
+interface Props {
+  title: string;
+  pageTitle?: string;
+  pageSubtitle?: string;
+}
+
+const user = Astro.locals.user!;
+const unreadNotifications = Astro.locals.unreadNotifications || 0;
+const pendingInterests = Astro.locals.pendingReceivedInterests || 0;
+const visitors = await InterestService.listVisitorsForUser(user.id);
+const currentPath = Astro.url.pathname;
+
+const {
+  title,
+  pageTitle = `Welcome back, ${user.name} 👋`,
+  pageSubtitle = "Here's what's happening with your matrimonial journey today.",
+} = Astro.props;
+
+const primaryNav = [
+  { href: '/dashboard', label: 'Dashboard', icon: 'home', exact: true },
+  { href: '/dashboard/profile', label: 'My Profile', icon: 'user' },
+  { href: '/dashboard/discover', label: 'Discover Matches', icon: 'search' },
+  { href: '/dashboard/matches', label: 'Recommended Matches', icon: 'sparkles' },
+  { href: '/dashboard/interests?tab=received', matchPath: '/dashboard/interests', label: 'Received Interests', icon: 'heart', badge: pendingInterests },
+  { href: '/dashboard/interests?tab=sent', label: 'Sent Interests', icon: 'send' },
+  { href: '/dashboard/connections', label: 'My Connections', icon: 'users' },
+  { href: '/dashboard/shortlist', label: 'Shortlisted Profiles', icon: 'bookmark' },
+  { href: '/dashboard/visitors', label: 'Profile Visitors', icon: 'eye', badge: visitors.length },
+];
+
+const accountNav = [
+  { href: '/dashboard/subscription', label: 'Subscription', icon: 'crown' },
+  { href: '/dashboard/payments', label: 'Payment History', icon: 'creditCard' },
+  { href: '/dashboard/notifications', label: 'Notifications', icon: 'bell', badge: unreadNotifications },
+  { href: '/dashboard/settings', label: 'Privacy & Settings', icon: 'settings' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead title={`${title} — Metromonial`} />
+  </head>
+  <body class="min-h-screen bg-cream-100 text-ink-900">
+    <div class="flex min-h-screen">
+      <!-- Deep Burgundy User Sidebar (matching Screenshot 2) -->
+      <aside
+        id="user-sidebar"
+        class="metro-sidebar fixed inset-y-0 left-0 z-50 flex w-64 -translate-x-full flex-col justify-between px-4 py-6 text-white transition-transform duration-200 lg:static lg:translate-x-0 no-print overflow-y-auto"
+      >
+        <div class="space-y-5">
+          <div class="flex items-center justify-between px-2">
+            <BrandLogo theme="light" subtitle="Connecting Hearts, Building Futures." href="/" />
+            <button id="user-sidebar-close" type="button" class="text-white/75 hover:text-white lg:hidden">
+              <Icon name="x" class="w-5 h-5" />
+            </button>
+          </div>
+
+          <nav class="space-y-1" aria-label="User dashboard navigation">
+            {primaryNav.map((item) => {
+              const active = item.exact
+                ? currentPath === '/dashboard' || currentPath === '/dashboard/'
+                : item.matchPath
+                  ? currentPath === item.matchPath && Astro.url.searchParams.get('tab') !== 'sent'
+                  : item.href.includes('tab=sent')
+                    ? currentPath === '/dashboard/interests' && Astro.url.searchParams.get('tab') === 'sent'
+                    : currentPath.startsWith(item.href);
+              return (
+                <a
+                  href={item.href}
+                  class:list={[
+                    'flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition-all',
+                    active
+                      ? 'bg-white/18 text-white font-semibold shadow-sm'
+                      : 'text-white/80 hover:bg-white/10 hover:text-white',
+                  ]}
+                >
+                  <span class="flex items-center gap-3">
+                    <Icon name={item.icon} class="w-[18px] h-[18px] shrink-0" />
+                    <span>{item.label}</span>
+                  </span>
+                  {item.badge ? (
+                    <span class="inline-flex min-w-5 items-center justify-center rounded-full bg-rose-500 px-1.5 py-0.5 text-[10.5px] font-bold text-white">
+                      {item.badge}
+                    </span>
+                  ) : null}
+                </a>
+              );
+            })}
+
+            <div class="my-3 border-t border-white/12"></div>
+
+            {accountNav.map((item) => {
+              const active = currentPath.startsWith(item.href);
+              return (
+                <a
+                  href={item.href}
+                  class:list={[
+                    'flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition-all',
+                    active
+                      ? 'bg-white/18 text-white font-semibold shadow-sm'
+                      : 'text-white/80 hover:bg-white/10 hover:text-white',
+                  ]}
+                >
+                  <span class="flex items-center gap-3">
+                    <Icon name={item.icon} class="w-[18px] h-[18px] shrink-0" />
+                    <span>{item.label}</span>
+                  </span>
+                  {item.badge ? (
+                    <span class="inline-flex min-w-5 items-center justify-center rounded-full bg-rose-500 px-1.5 py-0.5 text-[10.5px] font-bold text-white">
+                      {item.badge}
+                    </span>
+                  ) : null}
+                </a>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div class="pt-5 space-y-2.5">
+          {isAdmin(user) && (
+            <a
+              href="/admin"
+              class="flex items-center justify-center gap-2 rounded-full bg-gold-500/20 border border-gold-400/40 py-2 text-xs font-bold text-gold-400 hover:bg-gold-500/30 transition-colors"
+            >
+              <Icon name="shieldCheck" class="w-4 h-4" />
+              <span>Switch to Admin Panel</span>
+            </a>
+          )}
+          <a
+            href="/api/auth/logout"
+            class="flex items-center justify-center gap-2 rounded-full border border-white/25 py-2.5 text-xs font-semibold text-white/90 hover:bg-white/10 transition-colors"
+          >
+            <Icon name="logout" class="w-4 h-4" />
+            <span>Log Out</span>
+          </a>
+        </div>
+      </aside>
+
+      <!-- Main Workspace -->
+      <div class="flex flex-1 flex-col min-w-0">
+        <header class="sticky top-0 z-30 border-b border-blush-200/80 bg-cream-50/92 backdrop-blur-md px-4 py-4 sm:px-7 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <button
+                id="user-sidebar-open"
+                type="button"
+                aria-label="Open menu"
+                class="inline-flex rounded-xl border border-blush-200 bg-white p-2 text-burgundy-800 lg:hidden"
+              >
+                <Icon name="menu" class="w-5 h-5" />
+              </button>
+              <div>
+                <h1 class="font-display text-2xl font-bold text-burgundy-900 sm:text-[1.7rem] leading-tight">
+                  {pageTitle}
+                </h1>
+                <p class="text-xs text-ink-600">{pageSubtitle}</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <form action="/dashboard/discover" method="GET" class="hidden md:block relative">
+                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400">
+                  <Icon name="search" class="w-4 h-4" />
+                </span>
+                <input
+                  type="search"
+                  name="q"
+                  placeholder="Search profiles, districts, education..."
+                  class="w-60 lg:w-64 rounded-full border border-blush-200 bg-white py-2 pl-10 pr-4 text-xs text-ink-900 focus:border-burgundy-800 focus:outline-none"
+                />
+              </form>
+
+              <a
+                href="/dashboard/notifications"
+                class="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-blush-200 bg-white text-ink-700 hover:text-burgundy-800"
+                aria-label="Notifications"
+              >
+                <Icon name="bell" class="w-[18px] h-[18px]" />
+                {unreadNotifications > 0 && (
+                  <span class="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-600"></span>
+                )}
+              </a>
+
+              <a
+                href="/dashboard/connections"
+                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-blush-200 bg-white text-ink-700 hover:text-burgundy-800"
+                aria-label="Messages & Connections"
+              >
+                <Icon name="messageCircle" class="w-[18px] h-[18px]" />
+              </a>
+
+              <a
+                href="/dashboard/profile"
+                class="inline-flex items-center gap-2 rounded-full border border-blush-200 bg-white p-1 pr-2.5 hover:border-burgundy-700 transition-colors"
+              >
+                <img
+                  src={user.avatar || '/images/male-1.jpg'}
+                  alt={user.name}
+                  class="h-8 w-8 rounded-full object-cover"
+                />
+                <span class="hidden sm:inline text-xs font-bold text-ink-900">
+                  {user.name.split(' ')[0]}
+                </span>
+              </a>
+            </div>
+          </div>
+        </header>
+
+        <main class="flex-1 p-4 sm:p-7">
+          <slot />
+        </main>
+      </div>
+    </div>
+
+    <ToastContainer />
+
+    <script is:inline>
+      const uSidebar = document.getElementById('user-sidebar');
+      document.getElementById('user-sidebar-open')?.addEventListener('click', () => {
+        uSidebar?.classList.remove('-translate-x-full');
+      });
+      document.getElementById('user-sidebar-close')?.addEventListener('click', () => {
+        uSidebar?.classList.add('-translate-x-full');
+      });
+
+      // Global interactive helpers for MatchCard shortlist & interest buttons
+      document.addEventListener('click', async (e) => {
+        const shortBtn = e.target.closest('[data-shortlist-profile]');
+        if (shortBtn) {
+          e.preventDefault();
+          const pid = shortBtn.dataset.shortlistProfile;
+          try {
+            const res = await fetch('/api/shortlist', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ targetProfileId: pid }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error);
+            shortBtn.classList.toggle('bg-burgundy-800', data.shortlisted);
+            shortBtn.classList.toggle('text-white', data.shortlisted);
+            shortBtn.classList.toggle('bg-white', !data.shortlisted);
+            shortBtn.classList.toggle('text-burgundy-800', !data.shortlisted);
+            window.showToast?.(data.message, 'success');
+          } catch (err) {
+            window.showToast?.(err.message, 'error');
+          }
+          return;
+        }
+
+        const intBtn = e.target.closest('[data-send-interest-user]');
+        if (intBtn) {
+          e.preventDefault();
+          if (intBtn.disabled) return;
+          const uid = intBtn.dataset.sendInterestUser;
+          intBtn.disabled = true;
+          try {
+            const res = await fetch('/api/interests', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ receiverId: uid }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error);
+            intBtn.innerHTML = '<span>Sent ✓</span>';
+            intBtn.classList.remove('metro-btn-primary');
+            intBtn.classList.add('bg-emerald-600', 'text-white');
+            window.showToast?.(data.message, 'success');
+          } catch (err) {
+            intBtn.disabled = false;
+            window.showToast?.(err.message, 'error');
+          }
+        }
+      });
+    </script>
+  </body>
+</html>

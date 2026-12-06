@@ -1,0 +1,574 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import Icon from '../../components/common/Icon.astro';
+import {
+  BD_DISTRICTS,
+  BD_DIVISIONS,
+  BLOOD_GROUPS,
+  EDUCATION_LEVELS,
+  FAMILY_FINANCIAL_STATUS,
+  FAMILY_VALUES,
+  HEIGHT_OPTIONS,
+  INCOME_RANGES,
+  MARITAL_STATUSES,
+  OCCUPATIONS,
+  PROFILE_CREATED_BY,
+  RELIGIONS,
+} from '../../lib/constants';
+
+const profile = Astro.locals.profile!;
+const steps = [
+  { num: 1, label: 'Basic Info' },
+  { num: 2, label: 'Education' },
+  { num: 3, label: 'Profession' },
+  { num: 4, label: 'Family' },
+  { num: 5, label: 'Lifestyle' },
+  { num: 6, label: 'Preferences' },
+  { num: 7, label: 'Photos & Submit' },
+];
+---
+
+<DashboardLayout
+  title="Edit Profile"
+  pageTitle="7-Step Matrimonial Profile Builder"
+  pageSubtitle="Complete each step carefully — submitted profiles are verified by our admin team"
+>
+  <div class="max-w-4xl space-y-6">
+    <!-- Interactive Step Progress Bar -->
+    <div class="metro-card p-4 overflow-x-auto">
+      <div class="flex items-center justify-between gap-2 min-w-[640px]">
+        {steps.map((s) => (
+          <button
+            type="button"
+            data-step-tab={s.num}
+            class:list={[
+              'step-tab flex items-center gap-2 rounded-full px-3.5 py-2 text-xs font-bold transition-all cursor-pointer',
+              s.num === 1
+                ? 'bg-burgundy-800 text-white shadow-sm'
+                : 'bg-blush-50 text-ink-600 hover:bg-blush-100',
+            ]}
+          >
+            <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white/20 text-[11px]">
+              {s.num}
+            </span>
+            <span>{s.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <form id="profile-wizard-form" class="metro-card p-6 sm:p-8 space-y-6">
+      <!-- STEP 1: Basic Information -->
+      <div data-step-panel="1" class="step-panel space-y-4">
+        <h2 class="font-display text-2xl font-bold text-burgundy-900">Step 01: Basic Information</h2>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label class="metro-label">Profile Created By</label>
+            <select name="profileCreatedBy" class="metro-input">
+              {PROFILE_CREATED_BY.map((o) => (
+                <option value={o.value} selected={profile.profileCreatedBy === o.value}>{o.label}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label class="metro-label">Full Name</label>
+            <input name="fullName" value={profile.basicInfo.fullName} required class="metro-input" />
+          </div>
+          <div>
+            <label class="metro-label">Date of Birth</label>
+            <input type="date" name="dateOfBirth" value={profile.basicInfo.dateOfBirth} required class="metro-input" />
+          </div>
+          <div>
+            <label class="metro-label">Height</label>
+            <select name="heightCm" class="metro-input">
+              {HEIGHT_OPTIONS.map((h) => (
+                <option value={h.cm} selected={profile.basicInfo.heightCm === h.cm}>
+                  {h.label} ({h.cm} cm)
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label class="metro-label">Weight (kg)</label>
+            <input type="number" name="weightKg" value={profile.basicInfo.weightKg || ''} placeholder="e.g. 64" class="metro-input" />
+          </div>
+          <div>
+            <label class="metro-label">Marital Status</label>
+            <select name="maritalStatus" class="metro-input">
+              {MARITAL_STATUSES.map((m) => (
+                <option value={m.value} selected={profile.basicInfo.maritalStatus === m.value}>{m.label}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label class="metro-label">Religion</label>
+            <select name="religion" class="metro-input">
+              {RELIGIONS.map((r) => (
+                <option value={r.value} selected={profile.basicInfo.religion === r.value}>{r.label}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label class="metro-label">Blood Group</label>
+            <select name="bloodGroup" class="metro-input">
+              <option value="">Select Blood Group</option>
+              {BLOOD_GROUPS.map((bg) => (
+                <option value={bg} selected={profile.basicInfo.bloodGroup === bg}>{bg}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label class="metro-label">Division</label>
+            <select name="division" class="metro-input">
+              {BD_DIVISIONS.map((d) => (
+                <option value={d} selected={profile.basicInfo.division === d}>{d}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label class="metro-label">District</label>
+            <select name="district" class="metro-input">
+              {BD_DISTRICTS.map((d) => (
+                <option value={d} selected={profile.basicInfo.district === d}>{d}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label class="metro-label">Present Address</label>
+            <input name="presentAddress" value={profile.basicInfo.presentAddress} placeholder="Area, City" class="metro-input" />
+          </div>
+          <div>
+            <label class="metro-label">Permanent Address</label>
+            <input name="permanentAddress" value={profile.basicInfo.permanentAddress} placeholder="Home district address" class="metro-input" />
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: Educational Information -->
+      <div data-step-panel="2" class="step-panel hidden space-y-4">
+        <h2 class="font-display text-2xl font-bold text-burgundy-900">Step 02: Educational Information</h2>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label class="metro-label">Highest Education</label>
+            <select name="highestEducation" class="metro-input">
+              <option value="">Select Level</option>
+              {EDUCATION_LEVELS.map((ed) => (
+                <option value={ed} selected={profile.education.highestEducation === ed}>{ed}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label class="metro-label">Degree / Qualification Short Title</label>
+            <input name="qualification" value={profile.education.qualification} placeholder="e.g. BSc in CSE, MBA, MBBS" class="metro-input" />
+          </div>
+          <div>
+            <label class="metro-label">Institution Name</label>
+            <input name="institution" value={profile.education.institution} placeholder="e.g. BUET, University of Dhaka, NSU" class="metro-input" />
+          </div>
+          <div>
+            <label class="metro-label">Subject / Department</label>
+            <input name="subject" value={profile.education.subject} placeholder="e.g. Computer Science, Finance" class="metro-input" />
+          </div>
+          <div>
+            <label class="metro-label">Passing Year</label>
+            <input name="passingYear" value={profile.education.passingYear || ''} placeholder="e.g. 2022" class="metro-input" />
+          </div>
+          <div>
+            <label class="metro-label">Other Educational Info</label>
+            <input name="otherEducationInfo" value={profile.education.otherInfo || ''} placeholder="Scholarships, certifications..." class="metro-input" />
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: Professional Information -->
+      <div data-step-panel="3" class="step-panel hidden space-y-4">
+        <h2 class="font-display text-2xl font-bold text-burgundy-900">Step 03: Professional Information</h2>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label class="metro-label">Occupation</label>
+            <select name="occupation" class="metro-input">
+              <option value="">Select Occupation</option>
+              {OCCUPATIONS.map((occ) => (
+                <option value={occ} selected={profile.profession.occupation === occ}>{occ}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label class="metro-label">Company / Organization</label>
+            <input name="company" value={profile.profession.company || ''} placeholder="Company name" class="metro-input" />
+          </div>
+          <div>
+            <label class="metro-label">Designation</label>
+            <input name="designation" value={profile.profession.designation || ''} placeholder="e.g. Senior Software Engineer" class="metro-input" />
+          </div>
+          <div>
+            <label class="metro-label">Monthly Income Range</label>
+            <select name="incomeRange" class="metro-input">
+              {INCOME_RANGES.map((inc) => (
+                <option value={inc} selected={profile.profession.incomeRange === inc}>{inc}</option>
+              ))}
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="metro-label">Work Location</label>
+            <input name="workLocation" value={profile.profession.workLocation} placeholder="e.g. Dhaka, Chattogram, Remote" class="metro-input" />
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 4: Family Information -->
+      <div data-step-panel="4" class="step-panel hidden space-y-4">
+        <h2 class="font-display text-2xl font-bold text-burgundy-900">Step 04: Family Information</h2>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label class="metro-label">Father's Occupation</label>
+            <input name="fatherOccupation" value={profile.family.fatherOccupation} class="metro-input" />
+          </div>
+          <div>
+            <label class="metro-label">Mother's Occupation</label>
+            <input name="motherOccupation" value={profile.family.motherOccupation} class="metro-input" />
+          </div>
+          <div>
+            <label class="metro-label">Number of Brothers</label>
+            <input type="number" min="0" max="15" name="brothers" value={profile.family.brothers} class="metro-input" />
+          </div>
+          <div>
+            <label class="metro-label">Number of Sisters</label>
+            <input type="number" min="0" max="15" name="sisters" value={profile.family.sisters} class="metro-input" />
+          </div>
+          <div>
+            <label class="metro-label">Family Financial Status</label>
+            <select name="financialStatus" class="metro-input">
+              {FAMILY_FINANCIAL_STATUS.map((st) => (
+                <option value={st} selected={profile.family.financialStatus === st}>{st}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label class="metro-label">Family Type</label>
+            <select name="familyType" class="metro-input">
+              <option value="nuclear" selected={profile.family.familyType === 'nuclear'}>Nuclear Family</option>
+              <option value="joint" selected={profile.family.familyType === 'joint'}>Joint Family</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="metro-label">Family Values</label>
+            <select name="familyValues" class="metro-input">
+              {FAMILY_VALUES.map((v) => (
+                <option value={v} selected={profile.family.familyValues === v}>{v}</option>
+              ))}
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="metro-label">About Family</label>
+            <textarea name="aboutFamily" rows="3" class="metro-input" placeholder="Briefly describe your family background...">{profile.family.aboutFamily || ''}</textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 5: Lifestyle Information -->
+      <div data-step-panel="5" class="step-panel hidden space-y-4">
+        <h2 class="font-display text-2xl font-bold text-burgundy-900">Step 05: Lifestyle Information</h2>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label class="metro-label">Food Habits</label>
+            <input name="foodHabits" value={profile.lifestyle.foodHabits} placeholder="e.g. Halal / Traditional" class="metro-input" />
+          </div>
+          <div>
+            <label class="metro-label">Smoking Habits</label>
+            <select name="smokingHabits" class="metro-input">
+              <option value="Non-smoker" selected={profile.lifestyle.smokingHabits === 'Non-smoker'}>Non-smoker</option>
+              <option value="Occasionally" selected={profile.lifestyle.smokingHabits === 'Occasionally'}>Occasionally</option>
+              <option value="Smoker" selected={profile.lifestyle.smokingHabits === 'Smoker'}>Smoker</option>
+            </select>
+          </div>
+          <div>
+            <label class="metro-label">Hobbies (comma separated)</label>
+            <input name="hobbies" value={profile.lifestyle.hobbies.join(', ')} placeholder="Reading, Travel, Photography" class="metro-input" />
+          </div>
+          <div>
+            <label class="metro-label">Interests (comma separated)</label>
+            <input name="interests" value={profile.lifestyle.interests.join(', ')} placeholder="Technology, Art, Cricket" class="metro-input" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="metro-label">About Myself</label>
+            <textarea name="aboutMyself" rows="4" class="metro-input" placeholder="Write a warm, sincere introduction about yourself and what you value in life...">{profile.lifestyle.aboutMyself}</textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 6: Partner Preferences -->
+      <div data-step-panel="6" id="step-6" class="step-panel hidden space-y-4">
+        <h2 class="font-display text-2xl font-bold text-burgundy-900">Step 06: Partner Preferences</h2>
+        <p class="text-xs text-ink-600">Our Smart Match algorithm uses these preferences to calculate your two-way compatibility scores.</p>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label class="metro-label">Preferred Minimum Age</label>
+            <input type="number" min="18" max="65" name="prefMinAge" value={profile.partnerPreferences.minAge} class="metro-input" />
+          </div>
+          <div>
+            <label class="metro-label">Preferred Maximum Age</label>
+            <input type="number" min="18" max="70" name="prefMaxAge" value={profile.partnerPreferences.maxAge} class="metro-input" />
+          </div>
+          <div>
+            <label class="metro-label">Preferred Religion</label>
+            <select name="prefReligion" class="metro-input">
+              <option value="any" selected={profile.partnerPreferences.religion === 'any'}>Any</option>
+              {RELIGIONS.map((r) => (
+                <option value={r.value} selected={profile.partnerPreferences.religion === r.value}>{r.label}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label class="metro-label">Preferred Family Background</label>
+            <select name="prefFamilyBackground" class="metro-input">
+              <option value="Any">Any</option>
+              {FAMILY_VALUES.map((v) => (
+                <option value={v} selected={profile.partnerPreferences.familyBackground === v}>{v}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label class="metro-label">Preferred Districts (comma separated)</label>
+            <input name="prefDistricts" value={profile.partnerPreferences.districts.join(', ')} placeholder="Dhaka, Chattogram, Sylhet" class="metro-input" />
+          </div>
+          <div>
+            <label class="metro-label">Preferred Education (comma separated)</label>
+            <input name="prefEducation" value={profile.partnerPreferences.education.join(', ')} placeholder="Bachelor's, Master's, MBBS" class="metro-input" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="metro-label">Other Partner Expectations</label>
+            <textarea name="otherExpectations" rows="3" class="metro-input">{profile.partnerPreferences.otherExpectations || ''}</textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 7: Photos, Visibility & Approval Submission -->
+      <div data-step-panel="7" class="step-panel hidden space-y-5">
+        <h2 class="font-display text-2xl font-bold text-burgundy-900">Step 07: Profile Photos & Submission</h2>
+
+        <div class="rounded-2xl border border-blush-200 bg-blush-50/70 p-5 space-y-4">
+          <div class="flex flex-wrap items-center gap-4">
+            <img
+              id="main-photo-preview"
+              src={profile.mainPhoto}
+              alt="Main profile photo"
+              class="h-24 w-24 rounded-2xl object-cover border-2 border-burgundy-800 shadow-sm"
+            />
+            <div class="space-y-2">
+              <p class="text-sm font-bold text-ink-900">Upload Profile Photo (JPG, PNG, WebP — max 3MB)</p>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <input id="photo-file-input" type="file" accept="image/jpeg,image/png,image/webp" class="text-xs text-ink-600" />
+                <button
+                  type="button"
+                  id="upload-photo-btn"
+                  class="metro-btn-outline inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold cursor-pointer"
+                >
+                  <Icon name="upload" class="w-3.5 h-3.5" />
+                  Upload & Set Main
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="photo-gallery" class="flex flex-wrap gap-3 pt-2">
+            {profile.photos.map((photo) => (
+              <img src={photo} alt="Gallery" class="h-16 w-16 rounded-xl object-cover border border-blush-200" />
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <label class="metro-label">Profile Visibility</label>
+          <select name="visibility" class="metro-input max-w-sm">
+            <option value="public" selected={profile.visibility === 'public'}>Public (Visible in Discovery & Featured)</option>
+            <option value="members_only" selected={profile.visibility === 'members_only'}>Members Only (Logged-in Opposite Gender)</option>
+            <option value="hidden" selected={profile.visibility === 'hidden'}>Hidden Temporarily</option>
+          </select>
+        </div>
+
+        <div class="rounded-2xl bg-gold-100/60 border border-gold-400/40 p-4 text-xs text-ink-800">
+          Clicking <strong>Save & Submit for Admin Approval</strong> will send your profile to our verification team. Once approved, eligible opposite-gender members will be able to discover you.
+        </div>
+      </div>
+
+      <!-- Wizard Footer Navigation -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-blush-100 pt-5">
+        <button
+          type="button"
+          id="prev-step-btn"
+          class="hidden metro-btn-outline rounded-full px-5 py-2.5 text-xs font-bold cursor-pointer"
+        >
+          ← Previous Step
+        </button>
+
+        <div class="ml-auto flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            id="save-draft-btn"
+            class="metro-btn-outline rounded-full px-5 py-2.5 text-xs font-bold cursor-pointer"
+          >
+            Save Progress
+          </button>
+          <button
+            type="button"
+            id="next-step-btn"
+            class="metro-btn-primary rounded-full px-6 py-2.5 text-xs font-bold cursor-pointer"
+          >
+            Next Step →
+          </button>
+          <button
+            type="button"
+            id="submit-approval-btn"
+            class="hidden metro-btn-primary rounded-full px-6 py-2.5 text-xs font-bold cursor-pointer"
+          >
+            Save & Submit for Admin Approval ✓
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <script is:inline>
+    let currentStep = window.location.hash === '#step-6' ? 6 : 1;
+    const totalSteps = 7;
+    const form = document.getElementById('profile-wizard-form');
+    const prevBtn = document.getElementById('prev-step-btn');
+    const nextBtn = document.getElementById('next-step-btn');
+    const submitBtn = document.getElementById('submit-approval-btn');
+
+    function renderStep(step) {
+      currentStep = Math.max(1, Math.min(totalSteps, step));
+      document.querySelectorAll('.step-panel').forEach((p) => {
+        p.classList.toggle('hidden', Number(p.dataset.stepPanel) !== currentStep);
+      });
+      document.querySelectorAll('.step-tab').forEach((t) => {
+        const active = Number(t.dataset.stepTab) === currentStep;
+        t.classList.toggle('bg-burgundy-800', active);
+        t.classList.toggle('text-white', active);
+        t.classList.toggle('bg-blush-50', !active);
+        t.classList.toggle('text-ink-600', !active);
+      });
+      prevBtn.classList.toggle('hidden', currentStep === 1);
+      nextBtn.classList.toggle('hidden', currentStep === totalSteps);
+      submitBtn.classList.toggle('hidden', currentStep !== totalSteps);
+    }
+
+    document.querySelectorAll('.step-tab').forEach((t) => {
+      t.addEventListener('click', () => renderStep(Number(t.dataset.stepTab)));
+    });
+    prevBtn?.addEventListener('click', () => renderStep(currentStep - 1));
+    nextBtn?.addEventListener('click', () => renderStep(currentStep + 1));
+    renderStep(currentStep);
+
+    function splitCsv(val) {
+      return String(val || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    async function saveProfile(submitForApproval = false) {
+      const fd = new FormData(form);
+      const payload = {
+        profileCreatedBy: fd.get('profileCreatedBy'),
+        basicInfo: {
+          fullName: fd.get('fullName'),
+          dateOfBirth: fd.get('dateOfBirth'),
+          heightCm: Number(fd.get('heightCm')),
+          weightKg: fd.get('weightKg') ? Number(fd.get('weightKg')) : undefined,
+          maritalStatus: fd.get('maritalStatus'),
+          religion: fd.get('religion'),
+          bloodGroup: fd.get('bloodGroup') || undefined,
+          division: fd.get('division'),
+          district: fd.get('district'),
+          presentAddress: fd.get('presentAddress'),
+          permanentAddress: fd.get('permanentAddress'),
+        },
+        education: {
+          highestEducation: fd.get('highestEducation'),
+          qualification: fd.get('qualification'),
+          institution: fd.get('institution'),
+          subject: fd.get('subject'),
+          passingYear: fd.get('passingYear'),
+          otherInfo: fd.get('otherEducationInfo'),
+        },
+        profession: {
+          occupation: fd.get('occupation'),
+          company: fd.get('company'),
+          designation: fd.get('designation'),
+          incomeRange: fd.get('incomeRange'),
+          workLocation: fd.get('workLocation'),
+        },
+        family: {
+          fatherOccupation: fd.get('fatherOccupation'),
+          motherOccupation: fd.get('motherOccupation'),
+          brothers: Number(fd.get('brothers') || 0),
+          sisters: Number(fd.get('sisters') || 0),
+          financialStatus: fd.get('financialStatus'),
+          familyType: fd.get('familyType'),
+          familyValues: fd.get('familyValues'),
+          aboutFamily: fd.get('aboutFamily'),
+        },
+        lifestyle: {
+          foodHabits: fd.get('foodHabits'),
+          smokingHabits: fd.get('smokingHabits'),
+          hobbies: splitCsv(fd.get('hobbies')),
+          interests: splitCsv(fd.get('interests')),
+          aboutMyself: fd.get('aboutMyself'),
+        },
+        partnerPreferences: {
+          minAge: Number(fd.get('prefMinAge') || 20),
+          maxAge: Number(fd.get('prefMaxAge') || 35),
+          religion: fd.get('prefReligion') || 'any',
+          familyBackground: fd.get('prefFamilyBackground') || 'Any',
+          districts: splitCsv(fd.get('prefDistricts')),
+          education: splitCsv(fd.get('prefEducation')),
+          otherExpectations: fd.get('otherExpectations'),
+        },
+        visibility: fd.get('visibility'),
+        submitForApproval,
+      };
+
+      const res = await fetch('/api/profiles/me', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) return window.showToast?.(data.error || 'Failed to save', 'error');
+      window.showToast?.(
+        submitForApproval
+          ? 'Profile submitted for admin verification!'
+          : 'Profile progress saved!',
+        'success',
+      );
+      if (submitForApproval) {
+        setTimeout(() => (window.location.href = '/dashboard/profile'), 900);
+      }
+    }
+
+    document.getElementById('save-draft-btn')?.addEventListener('click', () => saveProfile(false));
+    submitBtn?.addEventListener('click', () => saveProfile(true));
+
+    document.getElementById('upload-photo-btn')?.addEventListener('click', async () => {
+      const fileInput = document.getElementById('photo-file-input');
+      const file = fileInput?.files?.[0];
+      if (!file) return window.showToast?.('Please choose an image file first.', 'warning');
+
+      const fd = new FormData();
+      fd.append('photo', file);
+      fd.append('setAsMain', 'true');
+      const res = await fetch('/api/profiles/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) return window.showToast?.(data.error || 'Upload failed', 'error');
+
+      document.getElementById('main-photo-preview').src = data.url;
+      const img = document.createElement('img');
+      img.src = data.url;
+      img.className = 'h-16 w-16 rounded-xl object-cover border border-blush-200';
+      document.getElementById('photo-gallery')?.appendChild(img);
+      window.showToast?.('Photo uploaded & set as main portrait!', 'success');
+    });
+  </script>
+</DashboardLayout>

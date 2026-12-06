@@ -1,0 +1,136 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import Icon from '../../components/common/Icon.astro';
+import { calculateAge, capitalize, formatMaritalStatus } from '../../lib/helpers';
+import { ProfileService } from '../../services/ProfileService';
+
+const user = Astro.locals.user!;
+const profile = Astro.locals.profile!;
+const completion = ProfileService.calculateCompletion(profile);
+const age = calculateAge(profile.basicInfo.dateOfBirth);
+---
+
+<DashboardLayout
+  title="My Profile"
+  pageTitle="My Matrimonial Profile"
+  pageSubtitle={`Profile ID: ${profile.id} • Completion ${completion.total}%`}
+>
+  <div class="max-w-5xl space-y-6">
+    <!-- Hero Summary -->
+    <section class="metro-card p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="flex items-center gap-5">
+        <img
+          src={profile.mainPhoto}
+          alt={profile.basicInfo.fullName}
+          class="h-24 w-24 rounded-2xl object-cover border-2 border-blush-200 shadow-sm"
+        />
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="font-display text-2xl font-bold text-ink-900">{profile.basicInfo.fullName}</h2>
+            <span
+              class:list={[
+                'rounded-full px-3 py-0.5 text-[11px] font-bold uppercase',
+                profile.approvalStatus === 'approved'
+                  ? 'bg-emerald-100 text-emerald-700'
+                  : profile.approvalStatus === 'rejected'
+                    ? 'bg-rose-100 text-rose-700'
+                    : 'bg-gold-100 text-gold-600',
+              ]}
+            >
+              {profile.approvalStatus}
+            </span>
+          </div>
+          <p class="mt-1 text-sm text-ink-600">
+            {age} yrs • {profile.basicInfo.heightLabel} • {formatMaritalStatus(profile.basicInfo.maritalStatus)} • {capitalize(profile.basicInfo.religion)}
+          </p>
+          <p class="text-xs text-ink-500 mt-0.5">
+            Profile Created By: <strong class="capitalize">{profile.profileCreatedBy}</strong> • Visibility: <strong class="capitalize">{profile.visibility.replace('_', ' ')}</strong>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2.5">
+        <a href="/dashboard/edit-profile" class="metro-btn-primary inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-bold">
+          <Icon name="edit" class="w-4 h-4" />
+          Edit Profile
+        </a>
+        <a href="/dashboard/biodata" class="metro-btn-outline inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-bold">
+          <Icon name="printer" class="w-4 h-4" />
+          Biodata PDF
+        </a>
+      </div>
+    </section>
+
+    {profile.rejectionReason && (
+      <div class="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+        <strong>Admin Rejection Feedback:</strong> {profile.rejectionReason}
+      </div>
+    )}
+
+    <!-- Verification Badges -->
+    <section class="metro-card p-5">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-burgundy-800 mb-3">Verification Badges</h3>
+      <div class="flex flex-wrap gap-2">
+        {Object.entries(user.verifications).map(([k, v]) => (
+          <span
+            class:list={[
+              'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold capitalize',
+              v
+                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                : 'bg-cream-100 text-ink-400 border border-blush-200',
+            ]}
+          >
+            <Icon name={v ? 'checkCircle' : 'lock'} class="w-3.5 h-3.5" />
+            {k} {v ? 'Verified' : 'Pending'}
+          </span>
+        ))}
+      </div>
+    </section>
+
+    <!-- Details Grid -->
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div class="metro-card p-6 space-y-2.5 text-sm">
+        <h3 class="font-display text-lg font-bold text-burgundy-900 border-b border-blush-100 pb-2">Basic Information</h3>
+        <p><span class="text-ink-500">Division / District:</span> <strong>{profile.basicInfo.division}, {profile.basicInfo.district}</strong></p>
+        <p><span class="text-ink-500">Present Address:</span> <strong>{profile.basicInfo.presentAddress || 'Not added'}</strong></p>
+        <p><span class="text-ink-500">Permanent Address:</span> <strong>{profile.basicInfo.permanentAddress || 'Not added'}</strong></p>
+        <p><span class="text-ink-500">Blood Group:</span> <strong>{profile.basicInfo.bloodGroup || '—'}</strong> • <span class="text-ink-500">Nationality:</span> <strong>{profile.basicInfo.nationality}</strong></p>
+      </div>
+
+      <div class="metro-card p-6 space-y-2.5 text-sm">
+        <h3 class="font-display text-lg font-bold text-burgundy-900 border-b border-blush-100 pb-2">Education & Career</h3>
+        <p><span class="text-ink-500">Highest Education:</span> <strong>{profile.education.highestEducation || 'Not added'}</strong></p>
+        <p><span class="text-ink-500">Institution:</span> <strong>{profile.education.institution || '—'}</strong> ({profile.education.subject || '—'})</p>
+        <p><span class="text-ink-500">Occupation:</span> <strong>{profile.profession.occupation || 'Not added'}</strong></p>
+        <p><span class="text-ink-500">Organization / Income:</span> <strong>{profile.profession.company || '—'}</strong> • {profile.profession.incomeRange}</p>
+      </div>
+
+      <div class="metro-card p-6 space-y-2.5 text-sm">
+        <h3 class="font-display text-lg font-bold text-burgundy-900 border-b border-blush-100 pb-2">Family Background</h3>
+        <p><span class="text-ink-500">Father's Occupation:</span> <strong>{profile.family.fatherOccupation || '—'}</strong></p>
+        <p><span class="text-ink-500">Mother's Occupation:</span> <strong>{profile.family.motherOccupation || '—'}</strong></p>
+        <p><span class="text-ink-500">Siblings:</span> <strong>{profile.family.brothers} Brother(s), {profile.family.sisters} Sister(s)</strong></p>
+        <p><span class="text-ink-500">Family Type & Values:</span> <strong class="capitalize">{profile.family.familyType}</strong> • {profile.family.financialStatus} • {profile.family.familyValues}</p>
+      </div>
+
+      <div class="metro-card p-6 space-y-2.5 text-sm">
+        <h3 class="font-display text-lg font-bold text-burgundy-900 border-b border-blush-100 pb-2">Partner Preferences</h3>
+        <p><span class="text-ink-500">Preferred Age:</span> <strong>{profile.partnerPreferences.minAge} – {profile.partnerPreferences.maxAge} yrs</strong></p>
+        <p><span class="text-ink-500">Preferred Districts:</span> <strong>{profile.partnerPreferences.districts.join(', ') || 'Any'}</strong></p>
+        <p><span class="text-ink-500">Religion:</span> <strong class="capitalize">{profile.partnerPreferences.religion}</strong></p>
+        <p><span class="text-ink-500">Family Background:</span> <strong>{profile.partnerPreferences.familyBackground}</strong></p>
+      </div>
+    </div>
+
+    <!-- About & Photos -->
+    <div class="metro-card p-6 space-y-4">
+      <h3 class="font-display text-lg font-bold text-burgundy-900">About Myself & Photos</h3>
+      <p class="text-sm leading-relaxed text-ink-700">{profile.lifestyle.aboutMyself || 'Add a thoughtful bio in Edit Profile to increase your match acceptance rate.'}</p>
+      <div class="flex flex-wrap gap-3 pt-2">
+        {profile.photos.map((photo) => (
+          <img src={photo} alt="Profile gallery" class="h-24 w-24 rounded-2xl object-cover border border-blush-200" />
+        ))}
+      </div>
+    </div>
+  </div>
+</DashboardLayout>
