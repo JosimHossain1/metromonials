@@ -1,0 +1,38 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import MatchCard from '../../components/profile/MatchCard.astro';
+import Icon from '../../components/common/Icon.astro';
+import { ProfileService } from '../../services/ProfileService';
+
+const user = Astro.locals.user!;
+const matches = await ProfileService.discoverProfiles(user, { sort: 'match' });
+---
+
+<DashboardLayout
+  title="Recommended Matches"
+  pageTitle="Smart Match Recommendations"
+  pageSubtitle="Personalized two-way compatibility scores calculated from both partner preference profiles"
+>
+  <div class="mb-6 metro-blush-card p-5 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3.5">
+      <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-gold-600 shadow-sm">
+        <Icon name="sparkles" class="w-5 h-5" />
+      </span>
+      <div>
+        <p class="text-sm font-bold text-burgundy-900">Two-Way Matrimonial Matching Active</p>
+        <p class="text-xs text-ink-600">
+          Scores weigh Age (20%), Education (15%), Religion (15%), District (10%), Marital Status (10%), Profession (10%), Family (10%), and Height (10%).
+        </p>
+      </div>
+    </div>
+    <a href="/dashboard/edit-profile#step-6" class="metro-btn-outline rounded-full px-4 py-2 text-xs font-bold">
+      Refine Preferences
+    </a>
+  </div>
+
+  <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    {matches.map((m) => (
+      <MatchCard profile={m} />
+    ))}
+  </div>
+</DashboardLayout>

@@ -1,0 +1,368 @@
+---
+import DashboardLayout from '../../../layouts/DashboardLayout.astro';
+import Icon from '../../../components/common/Icon.astro';
+import { ProfileService } from '../../../services/ProfileService';
+import { capitalize, formatMaritalStatus } from '../../../lib/helpers';
+import { REPORT_REASONS } from '../../../lib/constants';
+import { isAdmin } from '../../../lib/permissions';
+
+const user = Astro.locals.user!;
+const profileId = Astro.params.id!;
+const data = await ProfileService.getFullProfileForViewer(user, profileId);
+const viewerIsAdmin = isAdmin(user);
+---
+
+<DashboardLayout
+  title="Profile Details"
+  pageTitle={'error' in data ? 'Profile Unavailable' : data.profile.basicInfo.fullName}
+  pageSubtitle={'error' in data ? 'Access restricted by Metromonial privacy policy' : `${data.profile.id} • Verified Bangladeshi Matrimonial Profile`}
+>
+  {'error' in data ? (
+    <div class="metro-card max-w-xl mx-auto p-10 text-center space-y-4">
+      <div class="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 text-rose-700">
+        <Icon name="lock" class="w-6 h-6" />
+      </div>
+      <h2 class="font-display text-2xl font-bold text-ink-900">Access Restricted</h2>
+      <p class="text-sm text-ink-600">{data.error}</p>
+      <a href="/dashboard/discover" class="metro-btn-primary inline-block rounded-full px-6 py-2.5 text-xs font-bold">
+        Back to Discover Matches
+      </a>
+    </div>
+  ) : data.quotaExceeded ? (
+    <div class="metro-card max-w-xl mx-auto p-10 text-center space-y-4">
+      <div class="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-full bg-gold-100 text-gold-600">
+        <Icon name="crown" class="w-7 h-7" />
+      </div>
+      <h2 class="font-display text-2xl font-bold text-burgundy-900">Monthly Profile View Limit Reached</h2>
+      <p class="text-sm text-ink-600 leading-relaxed">
+        You have used all full profile views included in your current membership cycle. Upgrade to Basic, Premium, or Platinum to view more profiles and unlock verified contacts.
+      </p>
+      <div class="flex justify-center gap-3 pt-2">
+        <a href="/dashboard/subscription" class="metro-btn-primary rounded-full px-6 py-2.5 text-xs font-bold">
+          Upgrade Membership →
+        </a>
+        <a href="/dashboard/discover" class="metro-btn-outline rounded-full px-5 py-2.5 text-xs font-bold">
+          Back to Discovery
+        </a>
+      </div>
+    </div>
+  ) : (
+    <div class="max-w-6xl grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Left Column: Photos, Actions & Contact Unlock -->
+      <div class="lg:col-span-4 space-y-5">
+        <div class="metro-card overflow-hidden">
+          <div class="relative aspect-[4/4.2] bg-blush-100">
+            <img
+              src={data.profile.mainPhoto}
+              alt={data.profile.basicInfo.fullName}
+              class:list={[
+                'h-full w-full object-cover object-top',
+                data.privacy.hidePhotos && 'blur-lg scale-105',
+              ]}
+            />
+            {data.privacy.hidePhotos && (
+              <div class="absolute inset-0 flex flex-col items-center justify-center bg-black/30 text-white p-4 text-center">
+                <Icon name="lock" class="w-8 h-8 mb-2 text-gold-400" />
+                <p class="text-xs font-bold">Photo Hidden by Member Privacy</p>
+              </div>
+            )}
+            {data.match && (
+              <span class="absolute left-3.5 top-3.5 rounded-full bg-white/95 px-3 py-1 text-xs font-extrabold text-burgundy-800 shadow">
+                ♥ {data.match.score}% Match
+              </span>
+            )}
+          </div>
+
+          {!data.privacy.hidePhotos && data.profile.photos.length > 1 && (
+            <div class="flex gap-2 p-3 border-t border-blush-100 overflow-x-auto">
+              {data.profile.photos.map((photo) => (
+                <img src={photo} alt="Gallery" class="h-14 w-14 rounded-xl object-cover border border-blush-200 shrink-0" />
+              ))}
+            </div>
+          )}
+
+          {data.profile.userId !== user.id && !viewerIsAdmin && (
+            <div class="p-4 space-y-2.5 border-t border-blush-100">
+              {data.isConnected ? (
+                <a href="/dashboard/connections" class="block w-full rounded-full bg-emerald-600 py-2.5 text-center text-xs font-bold text-white">
+                  Mutually Connected — Message →
+                </a>
+              ) : data.interest?.status === 'pending' && data.interest.senderId === user.id ? (
+                <div class="w-full rounded-full bg-emerald-50 border border-emerald-200 py-2.5 text-center text-xs font-bold text-emerald-700">
+                  Interest Sent (Awaiting Response)
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  id="send-interest-detail-btn"
+                  data-receiver-id={data.profile.userId}
+                  class="metro-btn-primary w-full rounded-full py-2.5 text-xs font-bold cursor-pointer"
+                >
+                  Send Interest Request
+                </button>
+              )}
+
+              <button
+                type="button"
+                data-shortlist-profile={data.profile.id}
+                class:list={[
+                  'w-full rounded-full border py-2.5 text-xs font-bold transition-colors cursor-pointer',
+                  data.shortlist
+                    ? 'border-burgundy-800 bg-burgundy-800 text-white'
+                    : 'border-blush-200 bg-white text-burgundy-800 hover:bg-blush-50',
+                ]}
+              >
+                {data.shortlist ? 'Saved in Shortlist ♥' : 'Add to Shortlist'}
+              </button>
+            </div>
+          )}
+        </div>
+
+        <!-- Verified Contact Box -->
+        <div class="metro-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-lg font-bold text-burgundy-900">Contact Information</h3>
+            <Icon name="lock" class="w-4 h-4 text-gold-600" />
+          </div>
+
+          {data.contactUnlocked && data.contactInfo ? (
+            <div id="unlocked-contact-box" class="space-y-2 rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-xs text-emerald-900">
+              <p class="flex items-center gap-2"><Icon name="phone" class="w-4 h-4" /> <strong>{data.contactInfo.phone}</strong></p>
+              <p class="flex items-center gap-2"><Icon name="mail" class="w-4 h-4" /> <strong>{data.contactInfo.email}</strong></p>
+              <p class="text-[11px] text-emerald-700">WhatsApp: {data.contactInfo.whatsapp}</p>
+            </div>
+          ) : (
+            <div id="locked-contact-box" class="space-y-3">
+              <p class="text-xs text-ink-600 leading-relaxed">
+                Phone number and email are hidden by default. Unlock verified contact using your Premium or Platinum contact unlock quota.
+              </p>
+              <button
+                type="button"
+                id="unlock-contact-btn"
+                data-target-profile={data.profile.id}
+                class="metro-btn-outline w-full rounded-full py-2.5 text-xs font-bold cursor-pointer"
+              >
+                Unlock Contact Details
+              </button>
+            </div>
+          )}
+        </div>
+
+        <!-- Safety Controls: Report & Block -->
+        {data.profile.userId !== user.id && !viewerIsAdmin && (
+          <div class="metro-card p-4 flex items-center justify-between gap-2 text-xs">
+            <button
+              type="button"
+              id="open-report-btn"
+              class="inline-flex items-center gap-1.5 font-semibold text-rose-700 hover:underline cursor-pointer"
+            >
+              <Icon name="flag" class="w-4 h-4" />
+              Report Profile
+            </button>
+            <button
+              type="button"
+              id="block-user-btn"
+              data-target-user={data.profile.userId}
+              class="inline-flex items-center gap-1.5 font-semibold text-ink-500 hover:text-rose-700 cursor-pointer"
+            >
+              <Icon name="ban" class="w-4 h-4" />
+              Block Member
+            </button>
+          </div>
+        )}
+      </div>
+
+      <!-- Right Column: Full Matrimonial Biodata & Compatibility -->
+      <div class="lg:col-span-8 space-y-5">
+        <!-- Header & Verification Badges -->
+        <div class="metro-card p-6 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 class="font-display text-3xl font-bold text-ink-900">
+                {data.profile.basicInfo.fullName}, {data.age}
+              </h2>
+              <p class="mt-1 text-sm text-ink-600">
+                {data.profile.basicInfo.heightLabel} • {formatMaritalStatus(data.profile.basicInfo.maritalStatus)} • {capitalize(data.profile.basicInfo.religion)} • {data.profile.basicInfo.district}, {data.profile.basicInfo.division}
+              </p>
+              <p class="mt-1 text-xs text-ink-500">
+                Profile managed by <strong class="capitalize">{data.profile.profileCreatedBy}</strong>
+              </p>
+            </div>
+            <span class="rounded-full bg-blush-100 px-3 py-1 text-xs font-bold text-burgundy-800">
+              {data.profile.id}
+            </span>
+          </div>
+
+          {data.verifications && (
+            <div class="flex flex-wrap gap-2 pt-1">
+              {Object.entries(data.verifications)
+                .filter(([, v]) => v)
+                .map(([k]) => (
+                  <span class="inline-flex items-center gap-1 rounded-full bg-gold-100 border border-gold-400/40 px-3 py-1 text-[11px] font-bold capitalize text-gold-600">
+                    <Icon name="checkCircle" class="w-3.5 h-3.5" />
+                    {k} Verified
+                  </span>
+                ))}
+            </div>
+          )}
+
+          {data.profile.lifestyle.aboutMyself && (
+            <div class="rounded-2xl bg-blush-50/80 p-4 text-sm leading-relaxed text-ink-700">
+              "{data.profile.lifestyle.aboutMyself}"
+            </div>
+          )}
+        </div>
+
+        <!-- Education & Career -->
+        <div class="metro-card p-6 grid grid-cols-1 gap-6 sm:grid-cols-2 text-sm">
+          <div class="space-y-2">
+            <h3 class="font-display text-lg font-bold text-burgundy-900">Educational Background</h3>
+            <p><span class="text-ink-500">Level:</span> <strong>{data.profile.education.highestEducation}</strong></p>
+            <p><span class="text-ink-500">Degree:</span> <strong>{data.profile.education.qualification}</strong></p>
+            <p><span class="text-ink-500">Institution:</span> <strong>{data.profile.education.institution}</strong></p>
+            <p><span class="text-ink-500">Subject:</span> <strong>{data.profile.education.subject}</strong></p>
+          </div>
+          <div class="space-y-2">
+            <h3 class="font-display text-lg font-bold text-burgundy-900">Career & Profession</h3>
+            <p><span class="text-ink-500">Occupation:</span> <strong>{data.profile.profession.occupation}</strong></p>
+            <p><span class="text-ink-500">Organization:</span> <strong>{data.profile.profession.company || 'Not specified'}</strong></p>
+            <p><span class="text-ink-500">Designation:</span> <strong>{data.profile.profession.designation || 'Not specified'}</strong></p>
+            <p><span class="text-ink-500">Income Range:</span> <strong>{data.profile.profession.incomeRange}</strong></p>
+          </div>
+        </div>
+
+        <!-- Family & Lifestyle -->
+        <div class="metro-card p-6 grid grid-cols-1 gap-6 sm:grid-cols-2 text-sm">
+          <div class="space-y-2">
+            <h3 class="font-display text-lg font-bold text-burgundy-900">Family Details</h3>
+            <p><span class="text-ink-500">Father:</span> <strong>{data.profile.family.fatherOccupation || '—'}</strong></p>
+            <p><span class="text-ink-500">Mother:</span> <strong>{data.profile.family.motherOccupation || '—'}</strong></p>
+            <p><span class="text-ink-500">Siblings:</span> <strong>{data.profile.family.brothers} Brother(s), {data.profile.family.sisters} Sister(s)</strong></p>
+            <p><span class="text-ink-500">Type / Status:</span> <strong class="capitalize">{data.profile.family.familyType} • {data.profile.family.financialStatus}</strong></p>
+            <p><span class="text-ink-500">Values:</span> <strong>{data.profile.family.familyValues}</strong></p>
+          </div>
+          <div class="space-y-2">
+            <h3 class="font-display text-lg font-bold text-burgundy-900">Lifestyle & Preferences</h3>
+            <p><span class="text-ink-500">Food:</span> <strong>{data.profile.lifestyle.foodHabits}</strong></p>
+            <p><span class="text-ink-500">Smoking:</span> <strong>{data.profile.lifestyle.smokingHabits}</strong></p>
+            <p><span class="text-ink-500">Hobbies:</span> <strong>{data.profile.lifestyle.hobbies.join(', ') || '—'}</strong></p>
+            <p><span class="text-ink-500">Preferred Partner Age:</span> <strong>{data.profile.partnerPreferences.minAge} – {data.profile.partnerPreferences.maxAge} yrs</strong></p>
+            <p><span class="text-ink-500">Preferred Districts:</span> <strong>{data.profile.partnerPreferences.districts.join(', ') || 'Any'}</strong></p>
+          </div>
+        </div>
+
+        <!-- Match Compatibility Breakdown -->
+        {data.match && (
+          <div class="metro-card p-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display text-lg font-bold text-burgundy-900">Smart Compatibility Breakdown</h3>
+              <span class="rounded-full bg-gold-100 px-3 py-1 text-xs font-extrabold text-gold-600">
+                {data.match.score}% Overall Match
+              </span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              {Object.entries(data.match.criteria).map(([label, pts]) => (
+                <div class="rounded-xl bg-blush-50 p-3">
+                  <p class="capitalize font-semibold text-ink-600">{label}</p>
+                  <p class="mt-0.5 text-base font-extrabold text-burgundy-800">{pts} pts</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+
+    <!-- Report Modal -->
+    <div id="report-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <form id="report-form" class="metro-card w-full max-w-md p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display text-xl font-bold text-burgundy-900">Report Profile</h3>
+          <button type="button" id="close-report-btn" class="text-ink-500 hover:text-ink-900 cursor-pointer">
+            <Icon name="x" class="w-5 h-5" />
+          </button>
+        </div>
+        <input type="hidden" name="reportedProfileId" value={data.profile.id} />
+        <div>
+          <label class="metro-label">Reason</label>
+          <select name="reason" required class="metro-input">
+            {REPORT_REASONS.map((r) => (
+              <option value={r}>{r}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label class="metro-label">Details</label>
+          <textarea name="details" rows="3" required placeholder="Describe why you are reporting this profile..." class="metro-input"></textarea>
+        </div>
+        <button type="submit" class="metro-btn-primary w-full rounded-full py-2.5 text-xs font-bold cursor-pointer">
+          Submit Safety Report
+        </button>
+      </form>
+    </div>
+
+    <script is:inline>
+      document.getElementById('send-interest-detail-btn')?.addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        const msg = prompt('Add an optional personal note with your interest:') ?? '';
+        const res = await fetch('/api/interests', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ receiverId: btn.dataset.receiverId, message: msg }),
+        });
+        const data = await res.json();
+        if (!res.ok) return window.showToast?.(data.error, 'error');
+        window.showToast?.(data.message, 'success');
+        setTimeout(() => window.location.reload(), 600);
+      });
+
+      document.getElementById('unlock-contact-btn')?.addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        const res = await fetch('/api/contact/unlock', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ targetProfileId: btn.dataset.targetProfile }),
+        });
+        const data = await res.json();
+        if (!res.ok) return window.showToast?.(data.error, 'error');
+        window.showToast?.(data.message, 'success');
+        setTimeout(() => window.location.reload(), 500);
+      });
+
+      document.getElementById('block-user-btn')?.addEventListener('click', async (e) => {
+        if (!confirm('Block this member? Neither of you will see each other in discovery or be able to connect.')) return;
+        const res = await fetch('/api/safety/block', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ targetUserId: e.currentTarget.dataset.targetUser, action: 'block' }),
+        });
+        const data = await res.json();
+        if (!res.ok) return window.showToast?.(data.error, 'error');
+        window.showToast?.(data.message, 'success');
+        setTimeout(() => (window.location.href = '/dashboard/discover'), 700);
+      });
+
+      const rModal = document.getElementById('report-modal');
+      document.getElementById('open-report-btn')?.addEventListener('click', () => rModal?.classList.remove('hidden'));
+      document.getElementById('close-report-btn')?.addEventListener('click', () => rModal?.classList.add('hidden'));
+
+      document.getElementById('report-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const res = await fetch('/api/safety/report', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            reportedProfileId: fd.get('reportedProfileId'),
+            reason: fd.get('reason'),
+            details: fd.get('details'),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) return window.showToast?.(data.error, 'error');
+        rModal?.classList.add('hidden');
+        window.showToast?.(data.message, 'success');
+      });
+    </script>
+  )}
+</DashboardLayout>

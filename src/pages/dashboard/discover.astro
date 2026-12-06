@@ -1,0 +1,226 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro';
+import MatchCard from '../../components/profile/MatchCard.astro';
+import Icon from '../../components/common/Icon.astro';
+import { ProfileService } from '../../services/ProfileService';
+import {
+  BD_DISTRICTS,
+  EDUCATION_LEVELS,
+  FAMILY_FINANCIAL_STATUS,
+  INCOME_RANGES,
+  MARITAL_STATUSES,
+  OCCUPATIONS,
+  RELIGIONS,
+} from '../../lib/constants';
+
+const user = Astro.locals.user!;
+const sub = Astro.locals.subscription!;
+const sp = Astro.url.searchParams;
+
+// Support homepage ageRange param e.g. "20-26"
+const ageRange = sp.get('ageRange') || '';
+const [parsedMinAge, parsedMaxAge] = ageRange.includes('-')
+  ? ageRange.split('-').map(Number)
+  : [undefined, undefined];
+
+const filters = {
+  q: sp.get('q') || '',
+  minAge: sp.get('minAge') ? Number(sp.get('minAge')) : parsedMinAge,
+  maxAge: sp.get('maxAge') ? Number(sp.get('maxAge')) : parsedMaxAge,
+  maritalStatus: sp.get('maritalStatus') || 'any',
+  district: sp.get('district') || 'any',
+  religion: sp.get('religion') || 'any',
+  education: sp.get('education') || 'any',
+  occupation: sp.get('occupation') || 'any',
+  incomeRange: sp.get('incomeRange') || 'any',
+  familyType: sp.get('familyType') || 'any',
+  financialStatus: sp.get('financialStatus') || 'any',
+  verifiedOnly: sp.get('verifiedOnly') === 'on',
+  withPhotosOnly: sp.get('withPhotosOnly') === 'on',
+  featuredOnly: sp.get('featuredOnly') === 'on',
+  recentlyJoined: sp.get('recentlyJoined') === 'on',
+  sort: (sp.get('sort') as 'match' | 'recent' | 'age_asc' | 'age_desc') || 'match',
+};
+
+const canUseAdvanced = sub.plan.features.includes('advanced_search');
+const profiles = await ProfileService.discoverProfiles(user, filters);
+const targetLabel = user.gender === 'male' ? 'Female' : 'Male';
+---
+
+<DashboardLayout
+  title="Discover Matches"
+  pageTitle="Discover Matches"
+  pageSubtitle={`Showing verified ${targetLabel} profiles matching your filters • ${sub.remaining.profileViews} profile views remaining`}
+>
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+    <!-- Filter Sidebar -->
+    <aside class="lg:col-span-3">
+      <form method="GET" class="metro-card p-5 space-y-4 sticky top-24">
+        <div class="flex items-center justify-between border-b border-blush-100 pb-3">
+          <h2 class="font-display text-lg font-bold text-burgundy-900">Search Filters</h2>
+          <a href="/dashboard/discover" class="text-[11px] font-bold text-burgundy-800 hover:underline">Reset</a>
+        </div>
+
+        <div>
+          <label class="metro-label">Keyword / ID / Institution</label>
+          <input name="q" value={filters.q} placeholder="e.g. BUET, Dhaka, Doctor" class="metro-input !py-2 !text-xs" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="metro-label">Min Age</label>
+            <input type="number" name="minAge" value={filters.minAge ?? ''} min="18" max="65" placeholder="18" class="metro-input !py-2 !text-xs" />
+          </div>
+          <div>
+            <label class="metro-label">Max Age</label>
+            <input type="number" name="maxAge" value={filters.maxAge ?? ''} min="18" max="70" placeholder="38" class="metro-input !py-2 !text-xs" />
+          </div>
+        </div>
+
+        <div>
+          <label class="metro-label">District</label>
+          <select name="district" class="metro-input !py-2 !text-xs">
+            <option value="any">Any District</option>
+            {BD_DISTRICTS.map((d) => (
+              <option value={d} selected={filters.district === d}>{d}</option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label class="metro-label">Religion</label>
+          <select name="religion" class="metro-input !py-2 !text-xs">
+            <option value="any">Any Religion</option>
+            {RELIGIONS.map((r) => (
+              <option value={r.value} selected={filters.religion === r.value}>{r.label}</option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label class="metro-label">Marital Status</label>
+          <select name="maritalStatus" class="metro-input !py-2 !text-xs">
+            <option value="any">Any</option>
+            {MARITAL_STATUSES.map((m) => (
+              <option value={m.value} selected={filters.maritalStatus === m.value}>{m.label}</option>
+            ))}
+          </select>
+        </div>
+
+        <!-- Advanced Filters -->
+        <div class:list={['space-y-3 border-t border-blush-100 pt-3', !canUseAdvanced && 'opacity-65']}>
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-burgundy-800">Advanced Filters</span>
+            {!canUseAdvanced && (
+              <a href="/dashboard/subscription" class="text-[10px] font-bold text-gold-600 underline">Upgrade</a>
+            )}
+          </div>
+
+          <div>
+            <label class="metro-label">Education</label>
+            <select name="education" disabled={!canUseAdvanced} class="metro-input !py-2 !text-xs">
+              <option value="any">Any Education</option>
+              {EDUCATION_LEVELS.map((ed) => (
+                <option value={ed.split(' ')[0]} selected={filters.education === ed.split(' ')[0]}>{ed}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label class="metro-label">Occupation</label>
+            <select name="occupation" disabled={!canUseAdvanced} class="metro-input !py-2 !text-xs">
+              <option value="any">Any Occupation</option>
+              {OCCUPATIONS.map((occ) => (
+                <option value={occ} selected={filters.occupation === occ}>{occ}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label class="metro-label">Family Type & Financial</label>
+            <div class="grid grid-cols-2 gap-2">
+              <select name="familyType" disabled={!canUseAdvanced} class="metro-input !py-2 !text-xs">
+                <option value="any">Any Type</option>
+                <option value="nuclear" selected={filters.familyType === 'nuclear'}>Nuclear</option>
+                <option value="joint" selected={filters.familyType === 'joint'}>Joint</option>
+              </select>
+              <select name="financialStatus" disabled={!canUseAdvanced} class="metro-input !py-2 !text-xs">
+                <option value="any">Any Status</option>
+                {FAMILY_FINANCIAL_STATUS.map((f) => (
+                  <option value={f} selected={filters.financialStatus === f}>{f}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 text-xs text-ink-700 pt-1">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" name="verifiedOnly" checked={filters.verifiedOnly} disabled={!canUseAdvanced} class="accent-burgundy-800" />
+              Identity Verified Only
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" name="withPhotosOnly" checked={filters.withPhotosOnly} disabled={!canUseAdvanced} class="accent-burgundy-800" />
+              Profiles with Visible Photos
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" name="featuredOnly" checked={filters.featuredOnly} disabled={!canUseAdvanced} class="accent-burgundy-800" />
+              Featured / Premium Members
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" name="recentlyJoined" checked={filters.recentlyJoined} disabled={!canUseAdvanced} class="accent-burgundy-800" />
+              Recently Joined (30 Days)
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="metro-btn-primary w-full rounded-full py-2.5 text-xs font-bold cursor-pointer">
+          Apply Filters
+        </button>
+      </form>
+    </aside>
+
+    <!-- Results Grid -->
+    <section class="lg:col-span-9 space-y-5">
+      <div class="metro-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm font-semibold text-ink-800">
+          Found <strong class="text-burgundy-800">{profiles.length}</strong> eligible {targetLabel.toLowerCase()} profile{profiles.length === 1 ? '' : 's'}
+        </p>
+
+        <form method="GET" class="flex items-center gap-2 text-xs">
+          <span class="text-ink-500 font-medium">Sort by:</span>
+          <select
+            name="sort"
+            onchange="this.form.submit()"
+            class="rounded-full border border-blush-200 bg-cream-50 px-3 py-1.5 text-xs font-semibold text-ink-800"
+          >
+            <option value="match" selected={filters.sort === 'match'}>Best Compatibility</option>
+            <option value="recent" selected={filters.sort === 'recent'}>Recently Joined</option>
+            <option value="age_asc" selected={filters.sort === 'age_asc'}>Age: Youngest First</option>
+            <option value="age_desc" selected={filters.sort === 'age_desc'}>Age: Oldest First</option>
+          </select>
+        </form>
+      </div>
+
+      {profiles.length === 0 ? (
+        <div class="metro-card p-12 text-center space-y-3">
+          <div class="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-full bg-blush-100 text-burgundy-800">
+            <Icon name="search" class="w-6 h-6" />
+          </div>
+          <h3 class="font-display text-xl font-bold text-ink-900">No Matching Profiles Found</h3>
+          <p class="text-sm text-ink-600 max-w-md mx-auto">
+            Try relaxing your district, age range, or education filters to explore more verified opposite-gender members.
+          </p>
+          <a href="/dashboard/discover" class="metro-btn-primary inline-block rounded-full px-6 py-2.5 text-xs font-bold">
+            Reset All Filters
+          </a>
+        </div>
+      ) : (
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {profiles.map((p) => (
+            <MatchCard profile={p} />
+          ))}
+        </div>
+      )}
+    </section>
+  </div>
+</DashboardLayout>
