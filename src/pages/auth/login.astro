@@ -1,0 +1,167 @@
+---
+import AuthLayout from '../../layouts/AuthLayout.astro';
+import { isAdmin } from '../../lib/permissions';
+
+if (Astro.locals.user) {
+  return Astro.redirect(isAdmin(Astro.locals.user) ? '/admin' : '/dashboard');
+}
+
+const nextParam = Astro.url.searchParams.get('next') || '';
+const errParam = Astro.url.searchParams.get('error') || '';
+---
+
+<AuthLayout
+  title="Login — Metromonial"
+  heading="Welcome Back"
+  subheading="Sign in with your email address or Bangladeshi phone number."
+>
+  {errParam === 'suspended' && (
+    <div class="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800">
+      Your account has been suspended. Please contact Metromonial support for assistance.
+    </div>
+  )}
+
+  <form id="login-form" class="space-y-4" data-next={nextParam}>
+    <div>
+      <label for="identifier" class="metro-label">Email or Phone Number</label>
+      <input
+        id="identifier"
+        name="identifier"
+        type="text"
+        required
+        placeholder="e.g. tanvir@example.com or 01712345601"
+        class="metro-input"
+      />
+    </div>
+
+    <div>
+      <div class="flex items-center justify-between mb-1">
+        <label for="password" class="metro-label !mb-0">Password</label>
+        <a href="/auth/forgot-password" class="text-xs font-semibold text-burgundy-800 hover:underline">
+          Forgot Password?
+        </a>
+      </div>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        required
+        placeholder="Enter your password"
+        class="metro-input"
+      />
+    </div>
+
+    <div class="flex items-center justify-between pt-1">
+      <label class="inline-flex items-center gap-2 text-xs text-ink-700 cursor-pointer">
+        <input type="checkbox" name="rememberMe" checked class="h-4 w-4 rounded accent-burgundy-800" />
+        <span>Remember me for 30 days</span>
+      </label>
+    </div>
+
+    <p id="login-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-rose-700"></p>
+
+    <button
+      type="submit"
+      id="login-submit"
+      class="metro-btn-primary w-full rounded-full py-3 text-sm font-bold cursor-pointer"
+    >
+      Sign In to Metromonial
+    </button>
+  </form>
+
+  <!-- Quick Demo Login Switcher -->
+  <div class="mt-6 rounded-2xl border border-blush-200 bg-blush-50/70 p-4">
+    <p class="text-[11px] font-bold uppercase tracking-wider text-burgundy-800 mb-2.5">
+      Quick Demo Access
+    </p>
+    <div class="grid grid-cols-2 gap-2">
+      <button
+        type="button"
+        data-demo-email="tanvir@example.com"
+        data-demo-pass="User@123"
+        class="demo-fill rounded-xl border border-blush-200 bg-white px-3 py-2 text-left text-xs hover:border-burgundy-700 transition-colors cursor-pointer"
+      >
+        <span class="block font-bold text-ink-900">Tanvir (Male)</span>
+        <span class="text-[10.5px] text-ink-400">Premium Member</span>
+      </button>
+      <button
+        type="button"
+        data-demo-email="farzana@example.com"
+        data-demo-pass="User@123"
+        class="demo-fill rounded-xl border border-blush-200 bg-white px-3 py-2 text-left text-xs hover:border-burgundy-700 transition-colors cursor-pointer"
+      >
+        <span class="block font-bold text-ink-900">Farzana (Female)</span>
+        <span class="text-[10.5px] text-ink-400">Premium Member</span>
+      </button>
+      <button
+        type="button"
+        data-demo-email="superadmin@metromonial.com"
+        data-demo-pass="Admin@123"
+        class="demo-fill rounded-xl border border-gold-400/50 bg-gold-100/60 px-3 py-2 text-left text-xs hover:border-burgundy-700 transition-colors cursor-pointer"
+      >
+        <span class="block font-bold text-burgundy-900">Super Admin</span>
+        <span class="text-[10.5px] text-gold-600">Full Control</span>
+      </button>
+      <button
+        type="button"
+        data-demo-email="admin@metromonial.com"
+        data-demo-pass="Admin@123"
+        class="demo-fill rounded-xl border border-blush-200 bg-white px-3 py-2 text-left text-xs hover:border-burgundy-700 transition-colors cursor-pointer"
+      >
+        <span class="block font-bold text-ink-900">Admin Moderator</span>
+        <span class="text-[10.5px] text-ink-400">Approvals & Safety</span>
+      </button>
+    </div>
+  </div>
+
+  <p class="mt-6 text-center text-sm text-ink-600">
+    New to Metromonial?
+    <a href="/auth/register" class="font-bold text-burgundy-800 hover:underline">
+      Create Free Account
+    </a>
+  </p>
+
+  <script is:inline>
+    const form = document.getElementById('login-form');
+    const errEl = document.getElementById('login-error');
+    const submitBtn = document.getElementById('login-submit');
+
+    document.querySelectorAll('.demo-fill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById('identifier').value = btn.dataset.demoEmail;
+        document.getElementById('password').value = btn.dataset.demoPass;
+        form.requestSubmit();
+      });
+    });
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errEl.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Signing in...';
+
+      const fd = new FormData(form);
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            identifier: fd.get('identifier'),
+            password: fd.get('password'),
+            rememberMe: fd.get('rememberMe') === 'on',
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed.');
+
+        const nextUrl = form.dataset.next;
+        window.location.href = nextUrl && nextUrl.startsWith('/') ? nextUrl : data.redirect || '/dashboard';
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Sign In to Metromonial';
+      }
+    });
+  </script>
+</AuthLayout>

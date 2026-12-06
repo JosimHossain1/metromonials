@@ -1,0 +1,97 @@
+---
+import BaseHead from '../components/common/BaseHead.astro';
+import BrandLogo from '../components/common/BrandLogo.astro';
+import Icon from '../components/common/Icon.astro';
+import ToastContainer from '../components/common/ToastContainer.astro';
+
+interface Props {
+  title: string;
+  heading: string;
+  subheading: string;
+}
+
+const { title, heading, subheading } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead title={title} />
+  </head>
+  <body class="min-h-screen bg-cream-100 text-ink-900">
+    <div class="grid min-h-screen grid-cols-1 lg:grid-cols-12">
+      <!-- Left Burgundy Visual Column -->
+      <aside class="metro-sidebar relative hidden lg:col-span-5 lg:flex flex-col justify-between p-10 text-white overflow-hidden">
+        <div class="pointer-events-none absolute -right-20 -bottom-20 h-80 w-80 rounded-full bg-gold-500/15 blur-3xl"></div>
+        <div class="relative z-10">
+          <BrandLogo theme="light" subtitle="Connecting Hearts, Building Futures." size="lg" />
+        </div>
+
+        <div class="relative z-10 space-y-6 my-auto py-8">
+          <div class="overflow-hidden rounded-3xl border border-white/15 shadow-2xl">
+            <img
+              src="/images/success-couple.jpg"
+              alt="Happy Bangladeshi wedding couple"
+              class="h-56 w-full object-cover"
+            />
+          </div>
+          <div class="space-y-3">
+            <h2 class="font-display text-3xl font-bold leading-tight text-white">
+              Find the Right Match. Begin a Beautiful Journey.
+            </h2>
+            <p class="text-sm leading-relaxed text-white/80">
+              Trusted by over 50,000 Bangladeshi individuals and families with human-verified profiles and strict privacy controls.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-2">
+            <div class="rounded-2xl bg-white/10 border border-white/10 p-3.5">
+              <div class="flex items-center gap-2 text-gold-400">
+                <Icon name="shieldCheck" class="w-4 h-4" />
+                <span class="text-xs font-bold">100% Moderated</span>
+              </div>
+              <p class="mt-1 text-[11px] text-white/75">Every profile approved by admin</p>
+            </div>
+            <div class="rounded-2xl bg-white/10 border border-white/10 p-3.5">
+              <div class="flex items-center gap-2 text-gold-400">
+                <Icon name="lock" class="w-4 h-4" />
+                <span class="text-xs font-bold">Privacy Guarded</span>
+              </div>
+              <p class="mt-1 text-[11px] text-white/75">Gender-strict & hidden contacts</p>
+            </div>
+          </div>
+        </div>
+
+        <p class="relative z-10 text-xs text-white/60">
+          &copy; {new Date().getFullYear()} Metromonial Bangladesh. All rights reserved.
+        </p>
+      </aside>
+
+      <!-- Right Form Column -->
+      <main class="flex flex-col justify-center px-4 py-10 sm:px-8 lg:col-span-7 lg:px-14">
+        <div class="mx-auto w-full max-w-lg">
+          <div class="mb-7 flex items-center justify-between lg:hidden">
+            <BrandLogo theme="dark" size="md" />
+            <a href="/" class="text-xs font-semibold text-burgundy-800 hover:underline">← Back Home</a>
+          </div>
+
+          <div class="hidden lg:flex justify-end mb-4">
+            <a href="/" class="text-xs font-semibold text-ink-600 hover:text-burgundy-800 transition-colors">
+              ← Back to Homepage
+            </a>
+          </div>
+
+          <div class="metro-card p-6 sm:p-9">
+            <div class="mb-6">
+              <h1 class="font-display text-3xl font-bold text-ink-900">{heading}</h1>
+              <p class="mt-1.5 text-sm text-ink-600">{subheading}</p>
+            </div>
+            <slot />
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <ToastContainer />
+  </body>
+</html>
