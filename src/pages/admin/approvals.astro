@@ -1,0 +1,180 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import Icon from '../../components/common/Icon.astro';
+import { ProfileService } from '../../services/ProfileService';
+import { AuthService } from '../../services/AuthService';
+import { calculateAge, formatDate, timeAgo } from '../../lib/helpers';
+
+const filterStatus = Astro.url.searchParams.get('status') || 'pending';
+const [profiles, users] = await Promise.all([
+  ProfileService.getAllProfiles(),
+  AuthService.listAllUsers(),
+]);
+const userMap = new Map(users.map((u) => [u.id, u]));
+
+const counts = {
+  pending: profiles.filter((p) => p.approvalStatus === 'pending').length,
+  approved: profiles.filter((p) => p.approvalStatus === 'approved').length,
+  rejected: profiles.filter((p) => p.approvalStatus === 'rejected').length,
+};
+
+const filtered = profiles
+  .filter((p) => (filterStatus === 'all' ? true : p.approvalStatus === filterStatus))
+  .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+---
+
+<AdminLayout
+  title="Profile Approvals"
+  pageTitle="Profile Approval Queue"
+  pageSubtitle="Review submitted matrimonial profiles, verify photos, approve or request corrections"
+>
+  <!-- Filter Tabs -->
+  <div class="mb-6 flex flex-wrap items-center gap-2">
+    {[
+      { key: 'pending', label: `Pending (${counts.pending})` },
+      { key: 'approved', label: `Approved (${counts.approved})` },
+      { key: 'rejected', label: `Rejected (${counts.rejected})` },
+      { key: 'all', label: `All (${profiles.length})` },
+    ].map((tab) => (
+      <a
+        href={`/admin/approvals?status=${tab.key}`}
+        class:list={[
+          'rounded-full px-4 py-2 text-xs font-bold transition-colors',
+          filterStatus === tab.key
+            ? 'metro-btn-primary'
+            : 'bg-white border border-blush-200 text-ink-700 hover:bg-blush-50',
+        ]}
+      >
+        {tab.label}
+      </a>
+    ))}
+  </div>
+
+  {filtered.length === 0 ? (
+    <div class="metro-card p-12 text-center">
+      <p class="font-display text-xl font-bold text-ink-900">No profiles in this queue</p>
+      <p class="mt-1 text-sm text-ink-600">Switch tabs above to inspect approved or rejected profiles.</p>
+    </div>
+  ) : (
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+      {filtered.map((p) => {
+        const owner = userMap.get(p.userId);
+        return (
+          <div data-card-id={p.id} class="metro-card p-5 sm:p-6 flex flex-col justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <img
+                src={p.mainPhoto}
+                alt={p.basicInfo.fullName}
+                class="h-20 w-20 rounded-2xl object-cover border border-blush-200 shrink-0"
+              />
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="font-display text-lg font-bold text-ink-900 truncate">
+                    {p.basicInfo.fullName}
+                  </h3>
+                  <span
+                    class:list={[
+                      'rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase',
+                      p.approvalStatus === 'approved'
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : p.approvalStatus === 'rejected'
+                          ? 'bg-rose-100 text-rose-700'
+                          : 'bg-gold-100 text-gold-600',
+                    ]}
+                  >
+                    {p.approvalStatus}
+                  </span>
+                </div>
+                <p class="text-xs text-ink-600 mt-0.5">
+                  {p.id} • <span class="uppercase font-semibold text-burgundy-800">{p.gender}</span>
+                  {' • '}{calculateAge(p.basicInfo.dateOfBirth)} yrs • {p.basicInfo.heightLabel}
+                </p>
+                <p class="text-xs text-ink-600 mt-1">
+                  {p.education.qualification || p.education.highestEducation} ({p.education.institution}) • {p.profession.occupation}
+                </p>
+                <p class="text-xs text-ink-500 mt-0.5">
+                  {p.basicInfo.district}, {p.basicInfo.division} • Completion {p.completionScore}% • Updated {timeAgo(p.updatedAt)}
+                </p>
+                {owner && (
+                  <p class="text-[11px] text-ink-400 mt-1">
+                    Contact (Admin Only): {owner.email} • {owner.phone}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {p.lifestyle.aboutMyself && (
+              <p class="rounded-xl bg-blush-50/80 px-3.5 py-2.5 text-xs text-ink-700 leading-relaxed">
+                "{p.lifestyle.aboutMyself}"
+              </p>
+            )}
+
+            {p.rejectionReason && (
+              <div class="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2 text-xs text-rose-700">
+                <strong>Rejection note:</strong> {p.rejectionReason}
+              </div>
+            )}
+
+            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-blush-100 pt-3.5">
+              <a
+                href={`/dashboard/profile/${p.id}`}
+                class="inline-flex items-center gap-1.5 text-xs font-bold text-burgundy-800 hover:underline"
+              >
+                <Icon name="eye" class="w-4 h-4" />
+                Inspect Full Biodata
+              </a>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  data-mod-action="approved"
+                  data-id={p.id}
+                  class="inline-flex items-center gap-1 rounded-full bg-emerald-600 hover:bg-emerald-700 px-3.5 py-1.5 text-xs font-bold text-white cursor-pointer"
+                >
+                  <Icon name="check" class="w-3.5 h-3.5" />
+                  Approve
+                </button>
+                <button
+                  type="button"
+                  data-mod-action="rejected"
+                  data-id={p.id}
+                  class="inline-flex items-center gap-1 rounded-full border border-rose-300 bg-rose-50 hover:bg-rose-600 hover:text-white px-3.5 py-1.5 text-xs font-bold text-rose-700 cursor-pointer transition-colors"
+                >
+                  <Icon name="x" class="w-3.5 h-3.5" />
+                  Reject / Request Fix
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  )}
+
+  <script is:inline>
+    document.querySelectorAll('[data-mod-action]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const status = btn.dataset.modAction;
+        const profileId = btn.dataset.id;
+        let rejectionReason = '';
+        if (status === 'rejected') {
+          rejectionReason = prompt('Provide rejection reason or correction request:');
+          if (rejectionReason === null) return;
+        }
+        try {
+          const res = await fetch('/api/admin/approvals', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ profileId, status, rejectionReason }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error);
+          window.showToast?.(`Profile marked as ${status}.`, 'success');
+          setTimeout(() => window.location.reload(), 650);
+        } catch (err) {
+          window.showToast?.(err.message, 'error');
+        }
+      });
+    });
+  </script>
+</AdminLayout>

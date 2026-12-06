@@ -1,0 +1,98 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import Icon from '../../components/common/Icon.astro';
+import { ProfileService } from '../../services/ProfileService';
+import { calculateAge } from '../../lib/helpers';
+
+const profiles = await ProfileService.getAllProfiles();
+---
+
+<AdminLayout
+  title="Profile Management"
+  pageTitle="Profile Management"
+  pageSubtitle="Manage featured homepage placement, profile status, and view full member biodatas"
+>
+  <div class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+    {profiles.map((p) => (
+      <div class="metro-card overflow-hidden flex flex-col justify-between">
+        <div class="p-5 flex items-start gap-4">
+          <img
+            src={p.mainPhoto}
+            alt={p.basicInfo.fullName}
+            class="h-16 w-16 rounded-2xl object-cover border border-blush-200 shrink-0"
+          />
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-bold text-ink-900 truncate">{p.basicInfo.fullName}</h3>
+              {p.isFeatured && (
+                <span class="rounded-full bg-gold-100 border border-gold-400/40 px-2 py-0.5 text-[10px] font-bold text-gold-600">
+                  Featured
+                </span>
+              )}
+            </div>
+            <p class="text-xs text-ink-600 mt-0.5">
+              {p.id} • <span class="capitalize">{p.gender}</span>, {calculateAge(p.basicInfo.dateOfBirth)} • {p.basicInfo.district}
+            </p>
+            <p class="text-xs text-ink-500 mt-1 truncate">
+              {p.education.qualification || p.education.highestEducation} • {p.profession.occupation}
+            </p>
+            <div class="mt-2 flex items-center gap-2">
+              <span
+                class:list={[
+                  'rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase',
+                  p.approvalStatus === 'approved'
+                    ? 'bg-emerald-100 text-emerald-700'
+                    : p.approvalStatus === 'rejected'
+                      ? 'bg-rose-100 text-rose-700'
+                      : 'bg-gold-100 text-gold-600',
+                ]}
+              >
+                {p.approvalStatus}
+              </span>
+              <span class="text-[11px] text-ink-400">{p.completionScore}% complete</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between border-t border-blush-100 bg-cream-50/70 px-5 py-3">
+          <button
+            type="button"
+            data-toggle-featured={p.id}
+            data-next-featured={String(!p.isFeatured)}
+            class="inline-flex items-center gap-1.5 text-xs font-bold text-gold-600 hover:text-burgundy-800 cursor-pointer"
+          >
+            <Icon name="star" class="w-4 h-4" />
+            {p.isFeatured ? 'Remove Featured' : 'Mark Featured'}
+          </button>
+
+          <a
+            href={`/dashboard/profile/${p.id}`}
+            class="inline-flex items-center gap-1 text-xs font-bold text-burgundy-800 hover:underline"
+          >
+            <span>Open Biodata</span>
+            <Icon name="arrowRight" class="w-3.5 h-3.5" />
+          </a>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <script is:inline>
+    document.querySelectorAll('[data-toggle-featured]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const res = await fetch('/api/admin/approvals', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            profileId: btn.dataset.toggleFeatured,
+            isFeatured: btn.dataset.nextFeatured === 'true',
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) return window.showToast?.(data.error, 'error');
+        window.showToast?.('Featured placement updated!', 'success');
+        setTimeout(() => window.location.reload(), 450);
+      });
+    });
+  </script>
+</AdminLayout>

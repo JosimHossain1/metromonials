@@ -1,0 +1,290 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import Icon from '../../components/common/Icon.astro';
+import { AuthService } from '../../services/AuthService';
+import { isSuperAdmin } from '../../lib/permissions';
+import { formatDate } from '../../lib/helpers';
+
+const q = (Astro.url.searchParams.get('q') || '').trim().toLowerCase();
+const genderFilter = Astro.url.searchParams.get('gender') || 'all';
+const statusFilter = Astro.url.searchParams.get('status') || 'all';
+
+const allUsers = await AuthService.listAllUsers();
+const filtered = allUsers.filter((u) => {
+  if (genderFilter !== 'all' && u.gender !== genderFilter) return false;
+  if (statusFilter !== 'all' && u.status !== statusFilter) return false;
+  if (q && !`${u.id} ${u.name} ${u.email} ${u.phone}`.toLowerCase().includes(q)) return false;
+  return true;
+});
+
+const superAdmin = isSuperAdmin(Astro.locals.user);
+---
+
+<AdminLayout
+  title="User Management"
+  pageTitle="User & Admin Management"
+  pageSubtitle="Search members, manage account status, verify trust badges, and manage administrators"
+>
+  <!-- Search & Filters -->
+  <form method="GET" class="metro-card p-4 mb-6 grid grid-cols-1 gap-3 sm:grid-cols-12">
+    <div class="sm:col-span-5">
+      <input
+        type="search"
+        name="q"
+        value={q}
+        placeholder="Search by name, email, phone, or ID..."
+        class="metro-input"
+      />
+    </div>
+    <div class="sm:col-span-3">
+      <select name="gender" class="metro-input">
+        <option value="all" selected={genderFilter === 'all'}>All Genders</option>
+        <option value="male" selected={genderFilter === 'male'}>Male</option>
+        <option value="female" selected={genderFilter === 'female'}>Female</option>
+      </select>
+    </div>
+    <div class="sm:col-span-2">
+      <select name="status" class="metro-input">
+        <option value="all" selected={statusFilter === 'all'}>All Statuses</option>
+        <option value="approved" selected={statusFilter === 'approved'}>Approved</option>
+        <option value="pending" selected={statusFilter === 'pending'}>Pending</option>
+        <option value="rejected" selected={statusFilter === 'rejected'}>Rejected</option>
+        <option value="suspended" selected={statusFilter === 'suspended'}>Suspended</option>
+      </select>
+    </div>
+    <div class="sm:col-span-2">
+      <button type="submit" class="metro-btn-primary w-full rounded-xl py-2.5 text-xs font-bold cursor-pointer">
+        Filter ({filtered.length})
+      </button>
+    </div>
+  </form>
+
+  <!-- Super Admin: Create New Administrator -->
+  {superAdmin && (
+    <details class="metro-card mb-6 overflow-hidden">
+      <summary class="flex cursor-pointer items-center justify-between px-6 py-4 text-sm font-bold text-burgundy-900 bg-gold-100/50">
+        <span class="flex items-center gap-2">
+          <Icon name="shieldCheck" class="w-4 h-4 text-gold-600" />
+          Super Admin Control: Create New Administrator Account
+        </span>
+        <Icon name="plus" class="w-4 h-4" />
+      </summary>
+      <form id="create-admin-form" class="grid grid-cols-1 gap-4 p-6 sm:grid-cols-5 items-end">
+        <div>
+          <label class="metro-label">Name</label>
+          <input name="name" required class="metro-input" placeholder="Admin Name" />
+        </div>
+        <div>
+          <label class="metro-label">Email</label>
+          <input name="email" type="email" required class="metro-input" placeholder="mod@metromonial.com" />
+        </div>
+        <div>
+          <label class="metro-label">Phone</label>
+          <input name="phone" required class="metro-input" placeholder="017XXXXXXXX" />
+        </div>
+        <div>
+          <label class="metro-label">Password & Role</label>
+          <div class="flex gap-2">
+            <input name="password" type="password" required minlength="6" class="metro-input" placeholder="Pass" />
+            <select name="role" class="metro-input !w-28">
+              <option value="admin">Admin</option>
+              <option value="super_admin">Super</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="metro-btn-primary rounded-xl py-2.5 text-xs font-bold cursor-pointer">
+          Create Admin
+        </button>
+      </form>
+    </details>
+  )}
+
+  <!-- Users Table -->
+  <div class="metro-card overflow-x-auto">
+    <table class="w-full text-left text-xs">
+      <thead class="border-b border-blush-200 bg-blush-50/80 uppercase tracking-wider text-burgundy-900">
+        <tr>
+          <th class="px-5 py-3.5 font-bold">Member</th>
+          <th class="px-4 py-3.5 font-bold">Contact</th>
+          <th class="px-4 py-3.5 font-bold">Role & Gender</th>
+          <th class="px-4 py-3.5 font-bold">Verifications</th>
+          <th class="px-4 py-3.5 font-bold">Status</th>
+          <th class="px-4 py-3.5 font-bold text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-blush-100 text-ink-700">
+        {filtered.map((u) => (
+          <tr class="hover:bg-cream-50/70">
+            <td class="px-5 py-3.5">
+              <div class="flex items-center gap-3">
+                <img
+                  src={u.avatar || '/images/male-1.jpg'}
+                  alt={u.name}
+                  class="h-9 w-9 rounded-full object-cover border border-blush-200"
+                />
+                <div>
+                  <p class="font-bold text-ink-900">{u.name}</p>
+                  <p class="text-[11px] text-ink-400">{u.id} • Joined {formatDate(u.createdAt)}</p>
+                </div>
+              </div>
+            </td>
+            <td class="px-4 py-3.5">
+              <p class="font-medium text-ink-900">{u.email}</p>
+              <p class="text-[11px] text-ink-500">{u.phone}</p>
+            </td>
+            <td class="px-4 py-3.5">
+              <span class="inline-block rounded-full bg-blush-100 px-2.5 py-0.5 text-[10.5px] font-bold uppercase text-burgundy-800">
+                {u.role.replace('_', ' ')}
+              </span>
+              <span class="ml-1.5 capitalize text-ink-500">{u.gender}</span>
+            </td>
+            <td class="px-4 py-3.5">
+              <div class="flex flex-wrap gap-1">
+                {(['phone', 'photo', 'identity', 'education'] as const).map((field) => {
+                  const active = u.verifications[field];
+                  return (
+                    <button
+                      type="button"
+                      data-verify-user={u.id}
+                      data-verify-field={field}
+                      data-verify-next={String(!active)}
+                      class:list={[
+                        'rounded-full px-2 py-0.5 text-[10px] font-bold capitalize cursor-pointer transition-colors',
+                        active
+                          ? 'bg-emerald-100 text-emerald-700 border border-emerald-200'
+                          : 'bg-gray-100 text-ink-400 border border-gray-200',
+                      ]}
+                      title={`Click to toggle ${field} verification`}
+                    >
+                      {field}
+                    </button>
+                  );
+                })}
+              </div>
+            </td>
+            <td class="px-4 py-3.5">
+              <span
+                class:list={[
+                  'rounded-full px-2.5 py-0.5 text-[10.5px] font-bold capitalize',
+                  u.status === 'approved'
+                    ? 'bg-emerald-100 text-emerald-700'
+                    : u.status === 'suspended' || u.status === 'rejected'
+                      ? 'bg-rose-100 text-rose-700'
+                      : 'bg-gold-100 text-gold-600',
+                ]}
+              >
+                {u.status}
+              </span>
+            </td>
+            <td class="px-4 py-3.5 text-right">
+              <div class="inline-flex items-center gap-1.5">
+                {u.status === 'suspended' ? (
+                  <button
+                    type="button"
+                    data-user-status="approved"
+                    data-uid={u.id}
+                    class="rounded-full bg-emerald-50 border border-emerald-300 px-2.5 py-1 text-[11px] font-bold text-emerald-700 hover:bg-emerald-600 hover:text-white cursor-pointer"
+                  >
+                    Activate
+                  </button>
+                ) : (
+                  u.role === 'user' && (
+                    <button
+                      type="button"
+                      data-user-status="suspended"
+                      data-uid={u.id}
+                      class="rounded-full bg-amber-50 border border-amber-300 px-2.5 py-1 text-[11px] font-bold text-amber-800 hover:bg-amber-600 hover:text-white cursor-pointer"
+                    >
+                      Suspend
+                    </button>
+                  )
+                )}
+                {u.role === 'user' && (
+                  <button
+                    type="button"
+                    data-user-delete={u.id}
+                    class="inline-flex h-7 w-7 items-center justify-center rounded-full border border-rose-200 text-rose-600 hover:bg-rose-600 hover:text-white cursor-pointer"
+                    title="Delete account"
+                  >
+                    <Icon name="trash" class="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <script is:inline>
+    document.querySelectorAll('[data-user-status]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const res = await fetch('/api/admin/users', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'status', userId: btn.dataset.uid, status: btn.dataset.userStatus }),
+        });
+        const data = await res.json();
+        if (!res.ok) return window.showToast?.(data.error, 'error');
+        window.showToast?.(data.message, 'success');
+        setTimeout(() => window.location.reload(), 500);
+      });
+    });
+
+    document.querySelectorAll('[data-verify-user]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const res = await fetch('/api/admin/users', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'verify',
+            userId: btn.dataset.verifyUser,
+            field: btn.dataset.verifyField,
+            value: btn.dataset.verifyNext === 'true',
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) return window.showToast?.(data.error, 'error');
+        window.showToast?.(data.message, 'success');
+        setTimeout(() => window.location.reload(), 400);
+      });
+    });
+
+    document.querySelectorAll('[data-user-delete]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!confirm('Permanently delete this user and their profile?')) return;
+        const res = await fetch('/api/admin/users', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'delete', userId: btn.dataset.userDelete }),
+        });
+        const data = await res.json();
+        if (!res.ok) return window.showToast?.(data.error, 'error');
+        window.showToast?.(data.message, 'success');
+        setTimeout(() => window.location.reload(), 500);
+      });
+    });
+
+    document.getElementById('create-admin-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await fetch('/api/admin/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'create_admin',
+          name: fd.get('name'),
+          email: fd.get('email'),
+          phone: fd.get('phone'),
+          password: fd.get('password'),
+          role: fd.get('role'),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) return window.showToast?.(data.error, 'error');
+      window.showToast?.(data.message, 'success');
+      setTimeout(() => window.location.reload(), 600);
+    });
+  </script>
+</AdminLayout>
