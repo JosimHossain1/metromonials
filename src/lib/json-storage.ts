@@ -1,7 +1,28 @@
 import fs from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+function findSeedDataDir(): string {
+  const candidates = [
+    path.resolve(process.cwd(), 'data'),
+    path.resolve(__dirname, '../../data'),
+    path.resolve(__dirname, '../../../data'),
+    path.resolve(__dirname, '../../../../data'),
+  ];
+  for (const dir of candidates) {
+    if (existsSync(path.join(dir, 'users.json'))) {
+      return dir;
+    }
+  }
+  return path.resolve(process.cwd(), 'data');
+}
+
+const SEED_DATA_DIR = findSeedDataDir();
+const RUNTIME_DATA_DIR = IS_SERVERLESS ? '/tmp/metromonial-data' : SEED_DATA_DIR;
 
 // Per-file sequential lock map to prevent concurrent JSON write corruption
 const fileLocks = new Map<string, Promise<unknown>>();
@@ -13,13 +34,29 @@ function withFileLock<T>(filename: string, task: () => Promise<T>): Promise<T> {
   return next;
 }
 
-function resolveDataPath(filename: string): string {
+function resolveRuntimePath(filename: string): string {
   const clean = path.basename(filename);
-  return path.join(DATA_DIR, clean);
+  return path.join(RUNTIME_DATA_DIR, clean);
+}
+
+async function ensureSeededInRuntime(filename: string): Promise<string> {
+  const clean = path.basename(filename);
+  const runtimePath = path.join(RUNTIME_DATA_DIR, clean);
+
+  if (!IS_SERVERLESS) return runtimePath;
+
+  await fs.mkdir(RUNTIME_DATA_DIR, { recursive: true });
+  if (!existsSync(runtimePath)) {
+    const seedPath = path.join(SEED_DATA_DIR, clean);
+    if (existsSync(seedPath)) {
+      await fs.copyFile(seedPath, runtimePath);
+    }
+  }
+  return runtimePath;
 }
 
 export async function readJSON<T>(filename: string, fallback: T): Promise<T> {
-  const filePath = resolveDataPath(filename);
+  const filePath = await ensureSeededInRuntime(filename);
   try {
     const raw = await fs.readFile(filePath, 'utf-8');
     return JSON.parse(raw) as T;
@@ -35,8 +72,8 @@ export async function readJSON<T>(filename: string, fallback: T): Promise<T> {
 
 export async function writeJSON<T>(filename: string, data: T): Promise<void> {
   return withFileLock(filename, async () => {
-    await fs.mkdir(DATA_DIR, { recursive: true });
-    const filePath = resolveDataPath(filename);
+    await fs.mkdir(RUNTIME_DATA_DIR, { recursive: true });
+    const filePath = resolveRuntimePath(filename);
     const tmpPath = `${filePath}.${Date.now()}.${Math.random().toString(36).slice(2)}.tmp`;
     const serialized = JSON.stringify(data, null, 2);
     await fs.writeFile(tmpPath, serialized, 'utf-8');
@@ -50,8 +87,8 @@ export async function updateJSON<T>(
   updater: (current: T) => T | Promise<T>,
 ): Promise<T> {
   return withFileLock(filename, async () => {
-    await fs.mkdir(DATA_DIR, { recursive: true });
-    const filePath = resolveDataPath(filename);
+    const filePath = await ensureSeededInRuntime(filename);
+    await fs.mkdir(RUNTIME_DATA_DIR, { recursive: true });
     let current: T;
     try {
       const raw = await fs.readFile(filePath, 'utf-8');

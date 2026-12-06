@@ -3,6 +3,9 @@
   "type": "module",
   "version": "1.0.0",
   "description": "Metromonial - Bangladesh's trusted subscription-based matrimonial platform",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
@@ -13,6 +16,7 @@
   },
   "dependencies": {
     "@astrojs/node": "^9.1.1",
+    "@astrojs/vercel": "^8.2.11",
     "@tailwindcss/vite": "^4.1.4",
     "astro": "^5.7.10",
     "bcryptjs": "^3.0.2",
